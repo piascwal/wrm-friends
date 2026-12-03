@@ -1,0 +1,248 @@
+@import './style-setup.css';
+@import './style-game.css';
+/* Boum Friends : menus en DOM par-dessus le canvas du jeu. Mobile d'abord, portrait et paysage. */
+:root {
+  --bg: #24163d;
+  --bg2: #3a2463;
+  --ink: #fff7e8;
+  --accent: #ffcf3f;
+  --accent2: #ff6a3d;
+  --muted: #b9a9d6;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --vh: 100vh;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: 'Pixelify Sans', system-ui, sans-serif;
+  overscroll-behavior: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+#game {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: var(--vh);
+  display: none;
+  touch-action: none;
+}
+
+#game.on {
+  display: block;
+}
+
+#ui {
+  position: fixed;
+  inset: 0;
+  height: var(--vh);
+  pointer-events: none;
+}
+
+.screen {
+  position: absolute;
+  inset: 0;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+  padding: calc(var(--safe-top) + 10px) calc(var(--safe-right) + 12px) calc(var(--safe-bottom) + 10px)
+    calc(var(--safe-left) + 12px);
+  overflow-y: auto;
+  touch-action: pan-y;
+  background:
+    radial-gradient(ellipse at 50% 120%, #ff8a3d55 0%, transparent 60%),
+    linear-gradient(180deg, #1d1236 0%, var(--bg2) 100%);
+}
+
+h1,
+h2,
+h3 {
+  font-family: Bungee, sans-serif;
+  font-weight: 400;
+  margin: 0.3em 0;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.btn {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  margin: 6px auto;
+  padding: 12px 16px;
+  border: 3px solid #1a0f2c;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #ffd95a, #ffb21f);
+  color: #2a1606;
+  font-family: Bungee, sans-serif;
+  font-size: 16px;
+  box-shadow: 0 4px 0 #1a0f2c;
+}
+
+.btn:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #1a0f2c;
+}
+
+.btn-alt {
+  background: linear-gradient(180deg, #6b4fa3, #4d3480);
+  color: var(--ink);
+}
+
+.btn-big {
+  font-size: 18px;
+  padding: 15px;
+}
+
+.btn-go {
+  background: linear-gradient(180deg, #7cf06b, #2fbf4a);
+  color: #0d2a10;
+}
+
+.hint {
+  color: var(--muted);
+  text-align: center;
+  font-size: 14px;
+  max-width: 520px;
+  margin: 10px auto;
+}
+
+/* titre */
+.title-screen {
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  background:
+    radial-gradient(circle at 75% 25%, #fff2b8 0 40px, #ffcf6b55 41px, transparent 140px),
+    linear-gradient(180deg, #3a2a7a 0%, #c0558a 45%, #f39a4c 75%, #6b3d22 76%, #4a2a15 100%);
+}
+
+.logo {
+  font-size: clamp(36px, min(13vw, 17vh), 96px);
+  line-height: 0.9;
+  display: flex;
+  flex-direction: column;
+  color: var(--accent);
+  text-shadow:
+    0 4px 0 #8a2b0d,
+    0 8px 0 #1a0f2c;
+  transform: rotate(-4deg);
+}
+
+.logo-2 {
+  color: #fff;
+  font-size: 0.62em;
+}
+
+.logo-small {
+  font-size: clamp(32px, 9vw, 54px);
+  text-align: center;
+  align-items: center;
+  margin: 8px auto 4px;
+}
+
+.tagline {
+  font-size: 18px;
+  text-shadow: 0 2px 0 #000;
+}
+
+.title-heroes {
+  display: flex;
+  gap: 4px;
+  justify-content: center;
+  margin: 12px 0;
+}
+
+.title-heroes img {
+  height: clamp(48px, min(16vw, 20vh), 110px);
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.4));
+  animation: bob 1.6s ease-in-out infinite;
+}
+
+.title-heroes img:nth-child(2n) {
+  animation-delay: 0.4s;
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.blink {
+  font-family: Bungee, sans-serif;
+  animation: blink 1.2s steps(2) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.3;
+  }
+}
+
+.menu-screen {
+  justify-content: center;
+}
+
+.menu-list {
+  width: 100%;
+}
+
+.screen-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.screen-head h1 {
+  font-size: 22px;
+}
+
+.back {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  border: 3px solid #1a0f2c;
+  background: #4d3480;
+  font-size: 18px;
+}
+
+.loading-screen {
+  justify-content: center;
+  align-items: center;
+}
+
+.loader {
+  width: 54px;
+  height: 54px;
+  border: 7px solid #ffffff33;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

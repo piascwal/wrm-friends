@@ -1,0 +1,255 @@
+/* Réglages, salon Wi-Fi, aide, choix des potes. */
+.setup-body {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+@media (min-aspect-ratio: 4/3) and (min-width: 700px) {
+  .setup-body {
+    grid-template-columns: 1.2fr 1fr;
+  }
+}
+
+.setup-foot {
+  position: sticky;
+  bottom: calc(-10px - var(--safe-bottom));
+  padding: 14px 0 calc(6px + var(--safe-bottom));
+  background: linear-gradient(180deg, transparent, #2c1b4c 45%);
+}
+
+.team-card {
+  border: 3px solid #1a0f2c;
+  border-left: 10px solid var(--team);
+  border-radius: 14px;
+  background: #ffffff10;
+  padding: 8px;
+  margin: 6px 0;
+}
+
+.team-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.team-name {
+  font-family: Bungee, sans-serif;
+  color: var(--team);
+  margin-right: auto;
+}
+
+.team-who {
+  color: var(--muted);
+  font-size: 13px;
+}
+
+.chip {
+  border: 2px solid #1a0f2c;
+  border-radius: 999px;
+  background: #4d3480;
+  padding: 5px 10px;
+  font-size: 14px;
+}
+
+.chip:disabled {
+  opacity: 0.75;
+  cursor: default;
+}
+
+.chip-x {
+  background: #8a2b2b;
+}
+
+.team-faces {
+  display: flex;
+  gap: 6px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.face {
+  width: 64px;
+  border: 2px solid #1a0f2c;
+  border-radius: 10px;
+  background: #00000030;
+  padding: 2px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 11px;
+}
+
+.face img {
+  width: 54px;
+  height: 54px;
+  object-fit: contain;
+}
+
+.row-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 8px 0;
+  font-size: 16px;
+}
+
+.segs {
+  display: flex;
+  gap: 4px;
+}
+
+.seg {
+  width: 40px;
+  height: 36px;
+  border: 2px solid #1a0f2c;
+  border-radius: 8px;
+  background: #4d3480;
+}
+
+.seg.sel {
+  background: var(--accent);
+  color: #2a1606;
+}
+
+.rules {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.rule {
+  display: flex;
+  justify-content: space-between;
+  border: 2px solid #1a0f2c;
+  border-radius: 10px;
+  background: #ffffff12;
+  padding: 9px 12px;
+  font-size: 15px;
+}
+
+.rule-value {
+  color: var(--accent);
+}
+
+.modal {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0a0614b0;
+  pointer-events: auto;
+  padding: calc(var(--safe-top) + 8px) 8px calc(var(--safe-bottom) + 8px);
+  z-index: 10;
+}
+
+.panel {
+  width: 100%;
+  max-width: 460px;
+  max-height: 100%;
+  overflow-y: auto;
+  background: linear-gradient(180deg, #3a2463, #24163d);
+  border: 3px solid #1a0f2c;
+  border-radius: 18px;
+  padding: 14px;
+  text-align: center;
+  box-shadow: 0 8px 0 #0008;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+  margin: 8px 0;
+}
+
+.picker-cell {
+  border: 2px solid #1a0f2c;
+  border-radius: 10px;
+  background: #ffffff14;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 4px;
+  font-size: 12px;
+}
+
+.picker-cell img {
+  width: 64px;
+  height: 64px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.picker-cell.taken {
+  opacity: 0.45;
+}
+
+.help-body {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.help-body section {
+  background: #ffffff10;
+  border-radius: 12px;
+  padding: 8px 12px;
+  margin: 8px 0;
+}
+
+.help-body h2 {
+  font-size: 15px;
+  color: var(--accent);
+}
+
+.help-body p {
+  margin: 4px 0;
+  line-height: 1.35;
+}
+
+.lan-body {
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
+}
+
+.lan-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  margin: 8px 0;
+}
+
+.lan-input {
+  font: inherit;
+  font-size: 18px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 2px solid #1a0f2c;
+  width: 180px;
+  text-transform: uppercase;
+}
+
+.lan-game {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  border: 2px solid #1a0f2c;
+  border-radius: 10px;
+  background: #ffffff14;
+  padding: 12px;
+  margin: 4px 0;
+  font-size: 16px;
+}
+
+.lan-error {
+  color: #ff8b7a;
+  text-align: center;
+}
