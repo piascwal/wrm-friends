@@ -2,13 +2,14 @@
    potes, les projectiles et les objets. L'invité le recopie dans sa partie, qu'il ne simule pas. */
 import type { Match, Phase } from '../sim/match/match';
 import { WEAPONS } from '../sim/weapons/catalog';
+import { PROJ_KINDS } from '../sim/weapons/kinds';
 import type { CharState, ObjectKind } from '../sim/world/types';
 
 const PHASES: Phase[] = ['intro', 'play', 'remote', 'retreat', 'settle', 'over'];
 const STATES: CharState[] = ['stand', 'air', 'rope', 'jet', 'dead'];
-const PROJ = ['pile', 'disc', 'oeuf', 'bidon', 'cd', 'baril', 'pigeon', 'vache', 'frisbee', 'or', 'castor'];
+const PROJ: readonly string[] = PROJ_KINDS;
 const OBJ: ObjectKind[] = ['baril', 'mine', 'caisse', 'soin'];
-const ACTS = ['', 'punch_heavy', 'uppercut'];
+const ACTS = ['', 'punch_heavy', 'uppercut', 'punch_light', 'crouch'];
 const MAX = 4096;
 
 class Writer {
@@ -110,10 +111,11 @@ function writeChars(w: Writer, m: Match): void {
         (c.drowned ? 2 : 0) |
         (c.knocked ? 4 : 0) |
         (c.facing > 0 ? 8 : 0) |
-        (c.rope ? 16 : 0),
+        (c.rope ? 16 : 0) |
+        (c.gear === 'parapluie' ? 32 : c.gear === 'helium' ? 64 : 0),
     );
     w.i8(c.aim * 80);
-    w.u8(Math.floor(c.walkPhase / 5) % 2);
+    w.u8((Math.floor(c.walkPhase / 5) % 2) | (Math.min(c.flip, 127) << 1));
     w.u8(c.moved);
     w.u8(c.hurt);
     w.u8(ACTS.indexOf(c.act) + (c.actT > 0 ? 0 : 0));
@@ -144,12 +146,14 @@ function readChars(r: Reader, m: Match): void {
     const ay = r.i16() / 2;
     if (!c) continue;
     Object.assign(c, { x, y, vx, vy, hp, state, aim, moved, hurt, act, actT });
-    c.walkPhase = walk * 5;
+    c.walkPhase = (walk & 1) * 5;
+    c.flip = walk >> 1;
     c.alive = (f & 1) !== 0;
     c.drowned = (f & 2) !== 0;
     c.knocked = (f & 4) !== 0;
     c.facing = f & 8 ? 1 : -1;
     c.rope = f & 16 ? { ax, ay, len: 0 } : null;
+    c.gear = f & 32 ? 'parapluie' : f & 64 ? 'helium' : '';
   }
 }
 
@@ -164,9 +168,10 @@ export function encodeSnapshot(m: Match): ArrayBuffer {
     w.u8(PROJ.indexOf(p.kind));
     w.i16(p.x * 2);
     w.i16(p.y * 2);
-    w.i8(p.angle * 40);
+    w.i8(Math.atan2(Math.sin(p.angle), Math.cos(p.angle)) * 40);
     w.u8(p.fuse > 0 ? Math.ceil(p.fuse / 60) : 0);
-    w.u8((p.vx < 0 ? 1 : 0) | (p.tx < 0 ? 2 : 0));
+    w.u8((p.vx < 0 ? 1 : 0) | (p.tx < 0 ? 2 : 0) | (p.rest ? 4 : 0));
+    w.u16(Math.max(0, p.owner));
   }
   const objs = m.world.objs.slice(0, 80);
   w.u8(objs.length);
@@ -194,6 +199,7 @@ export function applySnapshot(m: Match, data: ArrayBuffer): boolean {
       const angle = r.i8() / 40;
       const fuse = r.u8() * 60;
       const f = r.u8();
+      const owner = r.u16();
       m.world.projs.push({
         id: i,
         kind,
@@ -205,11 +211,11 @@ export function applySnapshot(m: Match, data: ArrayBuffer): boolean {
         age: 0,
         fuse,
         bounces: 0,
-        owner: -1,
+        owner,
         tx: f & 2 ? -1 : 1,
         ty: 0,
         angle,
-        rest: 0,
+        rest: f & 4 ? 1 : 0,
         done: false,
       });
     }

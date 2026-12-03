@@ -4,6 +4,9 @@ import { hurt } from './character';
 import { CHAR_R, type Character } from './types';
 import type { World } from './world';
 
+/** projectiles posés que le souffle déplace */
+const PUSHED = ['bidon', 'cd', 'baril', 'or', 'ananas', 'tranche', 'taupe'];
+
 export interface BoomOpts {
   carve?: boolean;
   /** force de projection (1 = normale) */
@@ -34,6 +37,7 @@ export function explode(w: World, x: number, y: number, r: number, dmg: number, 
     if (c.state !== 'dead') hurt(c, Math.max(1, Math.round(dmg * (0.35 + 0.65 * f))), w.emit);
     push(c, b.x - x, b.y - y, d, (dmg / 7.5) * f * (o.knock ?? 1));
     if (c.state === 'rope') c.rope = null;
+    c.still = 0;
     if (c.state !== 'dead') {
       c.state = 'air';
       c.knocked = true;
@@ -53,11 +57,7 @@ export function explode(w: World, x: number, y: number, r: number, dmg: number, 
   }
   for (const p of w.projs) {
     const d = Math.hypot(p.x - x, p.y - y);
-    if (
-      d < reach &&
-      !p.done &&
-      (p.kind === 'bidon' || p.kind === 'cd' || p.kind === 'baril' || p.kind === 'or')
-    )
+    if (d < reach && !p.done && PUSHED.includes(p.kind))
       push(p, p.x - x, p.y - y, d, (dmg / 9) * (1 - d / reach));
   }
 }

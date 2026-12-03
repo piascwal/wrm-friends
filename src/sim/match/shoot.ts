@@ -35,14 +35,14 @@ export function release(m: Match, c: Character): boolean {
     return false;
   }
   if (!def.ends) {
-    if (def.id === 'reacteur') consume(m, def.id);
+    if (def.id !== 'grappin') consume(m, def.id);
     return true;
   }
   if (m.shotsLeft === def.shots) consume(m, def.id);
   m.shotsLeft--;
   m.locked = def.shots > 1;
   if (m.shotsLeft > 0) return true;
-  if (def.id === 'castor') {
+  if (def.id === 'castor' || def.id === 'goeland') {
     m.phase = 'remote';
     return true;
   }

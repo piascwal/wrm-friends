@@ -2,7 +2,8 @@
    avec les boutons du joueur dont c'est le tour et ses ordres (arme, minuterie, cible). */
 import { BTN, has, type Buttons, type Order } from '../core/controls';
 import { weaponById } from '../weapons/catalog';
-import { detonate } from '../weapons/castor';
+import { REMOTE_KINDS } from '../weapons/kinds';
+import { detonate } from '../weapons/walkers';
 import { releaseRope, updateJet, updateRope } from '../weapons/movers';
 import { updateProjectiles } from '../weapons/projectiles';
 import { updateCharacter, type CharInput } from '../world/character';
@@ -135,9 +136,11 @@ export class Match {
       return;
     }
     if (this.phase === 'remote') {
-      const castor = this.world.projs.find((p) => p.kind === 'castor');
-      if (!castor) this.startRetreat();
-      else if (inp && has(inp.pressed, BTN.fire)) detonate(this.world, castor);
+      const pet = this.world.projs.find((p) => REMOTE_KINDS.includes(p.kind));
+      if (!pet) this.startRetreat();
+      else if (inp && has(inp.pressed, BTN.fire)) detonate(this.world, pet);
+      else if (pet.kind === 'goeland')
+        pet.tx = inp ? (has(inp.held, BTN.left) ? -1 : has(inp.held, BTN.right) ? 1 : 0) : 0;
       return;
     }
     if (this.phase === 'play' && inp) tryFire(this, c, inp);
@@ -151,7 +154,7 @@ export class Match {
   private updateWorld(active: CharInput | null): void {
     const w = this.world;
     for (const ch of w.chars) {
-      const inp = ch.id === this.charId ? active : null;
+      const inp = ch.id === this.charId && this.phase !== 'remote' ? active : null;
       if (ch.state === 'rope') updateRope(w, ch, inp);
       else if (ch.state === 'jet') updateJet(w, ch, inp);
       else updateCharacter(ch, w.terrain, ch.state === 'dead' ? null : inp, w.emit);

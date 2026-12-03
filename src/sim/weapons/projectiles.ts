@@ -1,12 +1,14 @@
 /* Le vol des projectiles, selon leur sorte : à l'impact (pile, minidisc, œuf), à minuterie (bidon,
-   boîtier CD, baril), à tête chercheuse (pigeon), marcheur (castor), qui creuse (vache), qui rebondit
-   (frisbee), au repos (tonneau en or). */
+   boîtier CD, ananas, baril), à tête chercheuse (pigeon), qui creuse (vache), qui rebondit (frisbee),
+   au repos (tonneau en or). Les autres sortes ont leur module. */
 import { hurt } from '../world/character';
 import { charsInCircle, explode } from '../world/explosion';
 import { stepBody } from '../world/physics';
 import { GRAVITY, type Projectile } from '../world/types';
 import type { World } from '../world/world';
-import { updateCastor } from './castor';
+import { updateTaupe, updateTool, updateFlame } from './diggers';
+import { updateArrow, updateDive, updateGull, updateMeteor, updateSauce } from './flyers';
+import { updateCaribou, updateCastor, updateMouton } from './walkers';
 
 const WIND_PUSH = 0.045;
 
@@ -34,20 +36,22 @@ function timed(w: World, p: Projectile, r: number, dmg: number, bounce: number, 
   if (p.fuse >= 0 && --p.fuse <= 0) {
     p.done = true;
     explode(w, p.x, p.y, r, dmg);
-    if (p.kind === 'cd') scatter(w, p);
+    if (p.kind === 'cd') scatter(w, p, 'disc', 1.3);
+    if (p.kind === 'ananas') scatter(w, p, 'tranche', 1.6);
   }
 }
 
-/** Le boîtier CD éclate en cinq minidiscs. */
-function scatter(w: World, p: Projectile): void {
+/** Le boîtier CD éclate en cinq minidiscs, l'ananas en cinq tranches (à minuterie). */
+function scatter(w: World, p: Projectile, kind: string, spread: number): void {
   for (let i = 0; i < 5; i++) {
     w.addProjectile({
-      kind: 'disc',
+      kind,
       x: p.x,
       y: p.y - 6,
-      vx: (i - 2) * 1.3 + w.rng.range(-0.4, 0.4),
+      vx: (i - 2) * spread + w.rng.range(-0.4, 0.4),
       vy: -4.5 - w.rng.range(0, 2.2),
-      r: 2,
+      r: kind === 'disc' ? 2 : 3,
+      fuse: kind === 'tranche' ? 60 + i * 12 : -1,
       owner: p.owner,
       age: 20,
     });
@@ -137,8 +141,40 @@ export function updateProjectile(w: World, p: Projectile): void {
       return frisbee(w, p);
     case 'or':
       return golden(w, p);
+    default:
+      return updateOther(w, p);
+  }
+}
+
+function updateOther(w: World, p: Projectile): void {
+  switch (p.kind) {
+    case 'ananas':
+      return timed(w, p, 52, 50, 0.4, 0.12);
+    case 'tranche':
+      return timed(w, p, 30, 28, 0.5, 0.1);
     case 'castor':
       return updateCastor(w, p);
+    case 'mouton':
+      return updateMouton(w, p);
+    case 'caribou':
+      return updateCaribou(w, p);
+    case 'fleche':
+      return updateArrow(w, p);
+    case 'sauce':
+      return updateSauce(w, p);
+    case 'flamme':
+      return updateFlame(w, p);
+    case 'taupe':
+      return updateTaupe(w, p);
+    case 'foreuse':
+    case 'torche':
+      return updateTool(w, p);
+    case 'goeland':
+      return updateGull(w, p);
+    case 'meteore':
+      return updateMeteor(w, p);
+    case 'plongeon':
+      return updateDive(w, p);
   }
 }
 

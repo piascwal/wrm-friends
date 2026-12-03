@@ -1,0 +1,147 @@
+/* Les armes qui font mal à distance : tirs, lancers, frappes venues du ciel. */
+import { W, npc, prop, wanted, type WeaponDef } from './weapon-def';
+
+export const SHOTS: WeaponDef[] = [
+  W(
+    'pile',
+    'Pile-roquette',
+    prop('arme-pile'),
+    'tir',
+    { charge: true },
+    'Fusée : explose au contact. Le vent la dévie.',
+  ),
+  W(
+    'pigeon',
+    'Pigeon voyageur',
+    npc('pigeon'),
+    'tir',
+    { ammo: 1, target: true, crate: 3, charge: true },
+    'Touche une cible : il vole tout seul jusqu’à elle et explose.',
+  ),
+  W(
+    'donuts',
+    'Lance-donuts',
+    prop('arme-donuts'),
+    'tir',
+    { shots: 2 },
+    'Deux tirs en ligne droite, sans vent ni gravité.',
+  ),
+  W(
+    'bouchons',
+    'Pistolet à bouchons',
+    wanted('pistolet-bouchon'),
+    'tir',
+    { ammo: 3, crate: 3 },
+    'Rafale de dix bouchons : petits dégâts, mais ça repousse.',
+  ),
+  W(
+    'arc',
+    'Arc à ventouses',
+    wanted('arc-ventouse'),
+    'tir',
+    { ammo: 2, shots: 2, crate: 3 },
+    'Deux flèches qui poussent fort, sans exploser. Parfait près de l’eau.',
+  ),
+  W(
+    'frisbee',
+    'Frisbee',
+    prop('arme-frisbee'),
+    'tir',
+    { ammo: 2, charge: true, crate: 3 },
+    'Rebondit sur les murs et percute le premier pote touché.',
+  ),
+  W(
+    'goeland',
+    'Goéland téléguidé',
+    npc('goeland'),
+    'tir',
+    { ammo: 1, delay: 2, crate: 2 },
+    'Il s’envole : gauche et droite pour le diriger, FEU pour qu’il explose.',
+  ),
+];
+
+export const THROWS: WeaponDef[] = [
+  W(
+    'bidon',
+    'Bidon',
+    prop('bidon'),
+    'lancer',
+    { charge: true, fuse: true },
+    'Grenade : rebondit, puis explose à la fin de la minuterie (1 à 5 s).',
+  ),
+  W(
+    'cd',
+    'Boîtier CD',
+    prop('arme-boitier-cd'),
+    'lancer',
+    { ammo: 3, charge: true, fuse: true, crate: 4 },
+    'Grenade à fragments : explose et projette cinq minidiscs qui explosent en retombant.',
+  ),
+  W(
+    'ananas',
+    'Ananas',
+    wanted('ananas'),
+    'lancer',
+    { ammo: 1, delay: 2, charge: true, fuse: true, crate: 2 },
+    'Grosse grenade : éclate en cinq tranches qui rebondissent et explosent à leur tour.',
+  ),
+  W(
+    'sauce',
+    'Sauce piquante',
+    wanted('sauce-piquante'),
+    'lancer',
+    { ammo: 2, charge: true, crate: 3 },
+    'La bouteille se brise et met le feu au sol pendant quelques secondes.',
+  ),
+  W(
+    'taupe',
+    'Taupe foreuse',
+    wanted('taupe'),
+    'lancer',
+    { ammo: 2, charge: true, crate: 3 },
+    'Dès qu’elle touche le sol, elle creuse tout droit puis explose sous terre.',
+  ),
+  W(
+    'or',
+    'Tonneau en or',
+    prop('tonneau-or'),
+    'lancer',
+    { ammo: 1, delay: 4, charge: true, crate: 1 },
+    'Énorme explosion une fois immobile. À lancer de très loin !',
+  ),
+];
+
+export const SKY: WeaponDef[] = [
+  W(
+    'goelands',
+    'Raid de bernaches',
+    npc('bernache'),
+    'aerien',
+    { ammo: 1, delay: 2, aim: false, target: true, crate: 3 },
+    'Une escadrille lâche cinq bombes en ligne sur la cible.',
+  ),
+  W(
+    'caissons',
+    'Pluie de caissons',
+    prop('caisson-rose'),
+    'aerien',
+    { ammo: 1, delay: 3, aim: false, target: true, crate: 2 },
+    'Cinq mines tombent du ciel autour de la cible.',
+  ),
+  W(
+    'barbecue',
+    'Barbecue volant',
+    wanted('barbecue'),
+    'aerien',
+    { ammo: 1, delay: 3, aim: false, target: true, crate: 2 },
+    'Une pluie de braises enflamme la zone visée.',
+  ),
+  W(
+    'vache',
+    'Vache céleste',
+    prop('vache'),
+    'aerien',
+    { ammo: 1, delay: 5, aim: false, target: true, crate: 1 },
+    'Tombe du ciel et rebondit en creusant tout sur son passage.',
+  ),
+];

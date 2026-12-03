@@ -11,14 +11,26 @@ function boom(r: number): void {
 
 let lastBounce = 0;
 
+/** Les petits bruits nommés de la simulation. */
+function named(name: string): void {
+  if (name === 'mine') tone({ type: 'square', from: 1200, dur: 0.08, gain: 0.12 });
+  else if (name === 'drill') hiss({ dur: 0.6, freq: 300, q: 4, gain: 0.18, type: 'bandpass' });
+  else if (name === 'gong') {
+    tone({ type: 'triangle', from: 180, dur: 0.6, gain: 0.3 });
+    tone({ type: 'sine', from: 470, dur: 0.5, gain: 0.12 });
+  } else if (name === 'thwack') tone({ type: 'square', from: 500, to: 140, dur: 0.08, gain: 0.15 });
+  else if (name === 'gear') tone({ type: 'triangle', from: 400, to: 800, dur: 0.15, gain: 0.12 });
+}
+
 export const sfx = {
   event(ev: GameEvent): void {
     switch (ev.e) {
       case 'boom':
         return boom(ev.r);
       case 'fire':
-        if (ev.weapon === 'donuts') hiss({ dur: 0.12, freq: 2500, gain: 0.4, type: 'highpass' });
-        else if (ev.weapon === 'uppercut' || ev.weapon === 'dauphin')
+        if (ev.weapon === 'donuts' || ev.weapon === 'bouchons')
+          hiss({ dur: 0.12, freq: 2500, gain: 0.4, type: 'highpass' });
+        else if (['uppercut', 'dauphin', 'poele', 'pichenette'].includes(ev.weapon))
           tone({ type: 'square', from: 300, to: 90, dur: 0.12, gain: 0.2 });
         else hiss({ dur: 0.25, freq: 600, to: 2400, q: 2, gain: 0.25 });
         return;
@@ -56,7 +68,10 @@ export const sfx = {
         tone({ type: 'triangle', from: 392, to: 196, dur: 0.6, gain: 0.15 });
         return;
       case 'sound':
-        if (ev.name === 'mine') tone({ type: 'square', from: 1200, dur: 0.08, gain: 0.12 });
+        return named(ev.name);
+      case 'quake':
+        tone({ type: 'sine', from: 55, to: 38, dur: 1.4, gain: 0.6 });
+        hiss({ dur: 1.2, freq: 200, to: 60, q: 0.5, gain: 0.3, type: 'lowpass' });
         return;
       case 'raid':
         tone({ type: 'sawtooth', from: 1400, to: 900, dur: 0.2, gain: 0.08 });

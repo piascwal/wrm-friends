@@ -45,6 +45,9 @@ export function newCharacter(id: number, team: number, charId: string, name: str
     rope: null,
     fuel: 0,
     pending: 0,
+    flip: 0,
+    still: 0,
+    gear: '',
   };
 }
 
@@ -70,9 +73,10 @@ function groundControl(ch: Character, t: Terrain, inp: CharInput, sink: EventSin
     sink({ e: 'jump', id: ch.id });
   } else if (has(inp.pressed, BTN.back)) {
     ch.state = 'air';
-    ch.vx = -ch.facing * 0.9;
-    ch.vy = -5.4;
+    ch.vx = -ch.facing * 1.25;
+    ch.vy = -6.1;
     ch.y -= 1;
+    ch.flip = 1;
     sink({ e: 'jump', id: ch.id });
   }
 }
@@ -86,23 +90,44 @@ export function hurt(ch: Character, n: number, sink: EventSink): void {
   sink({ e: 'hurt', id: ch.id, n, x: ch.x, y: ch.y - 20 });
 }
 
+/** Coincé dans un creux ou sur une pente raide : au bout d'un moment, on le pose là où il est. */
+const STILL_MAX = 18;
+
+function trackStill(ch: Character, x0: number, y0: number): boolean {
+  const moved = Math.hypot(ch.x - x0, ch.y - y0);
+  ch.still += moved < 0.35 ? 1 : 0.05;
+  return ch.still > STILL_MAX;
+}
+
+function rest(ch: Character): void {
+  ch.state = 'stand';
+  ch.knocked = false;
+  ch.flip = 0;
+  ch.still = 0;
+  ch.vx = 0;
+  ch.vy = 0;
+}
+
 function airStep(ch: Character, t: Terrain, sink: EventSink): void {
+  const x0 = ch.x;
+  const y0 = ch.y;
   const c = stepBody(ch, t, {
     r: CHAR_R,
-    gravity: GRAVITY,
+    gravity: ch.gear === 'helium' ? GRAVITY * 0.4 : GRAVITY,
+    maxFall: ch.gear === 'parapluie' && !ch.knocked ? 1.1 : undefined,
     bounce: ch.knocked ? 0.35 : 0.05,
     friction: ch.knocked ? 0.12 : 0.4,
   });
-  if (!c.hit) return;
+  if (ch.flip > 0 && ch.flip < 120) ch.flip++;
+  if (!c.hit) {
+    ch.still = 0;
+    return;
+  }
   const floor = c.ny < -0.55;
   if (floor && c.speed > FALL_SAFE) hurt(ch, Math.round((c.speed - FALL_SAFE) * 6), sink);
   if (c.speed > 2.5) sink({ e: 'bounce', x: ch.x, y: ch.y + CHAR_R, v: c.speed });
-  if (floor && (!ch.knocked || Math.hypot(ch.vx, ch.vy) < 1.1)) {
-    ch.state = 'stand';
-    ch.knocked = false;
-    ch.vx = 0;
-    ch.vy = 0;
-  }
+  if (floor && (!ch.knocked || Math.hypot(ch.vx, ch.vy) < 1.1)) rest(ch);
+  else if (trackStill(ch, x0, y0)) rest(ch);
 }
 
 /** Une image de la vie d'un personnage ; `inp` n'est donné qu'à celui qui joue. */
@@ -114,10 +139,14 @@ export function updateCharacter(ch: Character, t: Terrain, inp: CharInput | null
   if (ch.state === 'stand' || ch.state === 'dead') {
     if (!supported(ch, t, CHAR_R)) {
       if (ch.state === 'stand') ch.state = 'air';
-      else {
-        stepBody(ch, t, { r: CHAR_R, gravity: GRAVITY, bounce: 0.2, friction: 0.3 });
+      else if (ch.still <= STILL_MAX) {
+        const x0 = ch.x;
+        const y0 = ch.y;
+        const c = stepBody(ch, t, { r: CHAR_R, gravity: GRAVITY, bounce: 0.2, friction: 0.3 });
+        if (c.hit && trackStill(ch, x0, y0)) ch.vx = ch.vy = 0;
+        else if (!c.hit) ch.still = 0;
         return;
-      }
+      } else return;
     } else if (ch.state === 'dead') {
       ch.vx = ch.vy = 0;
       return;
@@ -133,4 +162,6 @@ export function updateCharacter(ch: Character, t: Terrain, inp: CharInput | null
 
 /** Le personnage bouge-t-il encore (pour savoir si le tour peut passer) ? */
 export const charMoving = (ch: Character): boolean =>
-  ch.state === 'air' || ch.state === 'rope' || ch.state === 'jet' || Math.hypot(ch.vx, ch.vy) > 0.05;
+  ch.state === 'dead'
+    ? ch.still <= STILL_MAX && Math.hypot(ch.vx, ch.vy) > 0.05
+    : ch.state === 'air' || ch.state === 'rope' || ch.state === 'jet' || Math.hypot(ch.vx, ch.vy) > 0.05;

@@ -14,3 +14,6 @@ if (location.hash.startsWith('#demo')) {
   app.setup.teams.forEach((t) => (t.cpu = 5));
   void app.play(toConfig(app.setup));
 } else app.title();
+
+// développement : accès depuis la console (captures d'écran pilotées)
+if (import.meta.env.DEV) Object.assign(window, { boumApp: app, boumConfig: () => toConfig(app.setup) });

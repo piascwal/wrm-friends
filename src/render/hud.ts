@@ -5,7 +5,8 @@ import type { Match } from '../sim/match/match';
 import { teamHp } from '../sim/match/teams';
 import { weaponById } from '../sim/weapons/catalog';
 import { TEAM_COLORS } from './look';
-import { drawHook, weaponImg } from './icons';
+import { drawWeaponArt } from './drawn';
+import { weaponImg } from './icons';
 
 interface Banner {
   text: string;
@@ -126,7 +127,7 @@ export class Hud {
         img.width * s,
         img.height * s,
       );
-    } else if (def.id === 'grappin') drawHook(g, x + 12, y + 12, 16);
+    } else if (def.icon.draw) drawWeaponArt(g, def.icon.draw, x + 12, y + 12, 17);
     g.font = '9px "Pixelify Sans", sans-serif';
     g.textAlign = 'left';
     g.textBaseline = 'middle';

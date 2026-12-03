@@ -54,7 +54,10 @@ export function beginTurn(m: Match): void {
   m.target = null;
   if ((m.currentTeam.ammo[m.weapon] ?? 0) === 0) m.weapon = 'pile';
   m.hpAtStart = c?.hp ?? 0;
-  for (const ch of w.chars) ch.pending = 0;
+  for (const ch of w.chars) {
+    ch.pending = 0;
+    ch.gear = '';
+  }
   w.wind = m.config.rules.wind ? Math.round(w.rng.range(-1, 1) * 10) / 10 : 0;
   if (m.config.rules.crates && m.turns > 1 && w.rng.chance(0.35)) dropCrate(m);
   w.emit({ e: 'turn', team: m.team, char: m.charId });
@@ -66,6 +69,24 @@ function stillMoving(m: Match): boolean {
   if (w.projs.length) return true;
   if (objectsMoving(w)) return true;
   return w.chars.some((c) => c.alive && charMoving(c));
+}
+
+/** Tout s'arrête net : projectiles retirés, potes posés là où ils sont. */
+function freeze(m: Match): void {
+  m.world.projs = [];
+  for (const c of m.world.chars) {
+    c.vx = c.vy = 0;
+    c.knocked = false;
+    c.still = c.state === 'dead' ? 99 : 0;
+    if (c.state === 'air' || c.state === 'jet' || c.state === 'rope') {
+      c.state = 'stand';
+      c.rope = null;
+    }
+  }
+  for (const o of m.world.objs) {
+    o.vx = o.vy = 0;
+    o.resting = true;
+  }
 }
 
 /** Prochain mort à faire disparaître (un à la fois, pour qu'on voie chaque explosion). */
@@ -85,9 +106,9 @@ export function settleStep(m: Match): void {
   const c = m.current;
   if (c?.state === 'jet') c.state = 'air';
   if (m.settleT < 30 || stillMoving(m)) {
-    // garde-fou : rien ne bloque une partie plus de 20 s
-    if (m.settleT < 60 * 20) return;
-    m.world.projs = [];
+    // garde-fou : rien ne bloque une fin de tour plus de 8 s
+    if (m.settleT < 60 * 8) return;
+    freeze(m);
   }
   if (m.settleT % 40 !== 0 && m.settleT > 30) return;
   if (nextDeath(m)) {

@@ -108,6 +108,13 @@ async function family(dir: 'props' | 'npcs', id: string): Promise<HTMLImageEleme
 }
 
 const families = new Map<string, Promise<HTMLImageElement[]>>();
+let propIndex: Promise<Set<string>> | null = null;
+
+/** Les objets de décor copiés depuis la banque (une arme demandée peut ne pas y être encore). */
+export function availableProps(): Promise<Set<string>> {
+  propIndex ??= json<string[]>(`${BASE}/props/index.json`).then((ids) => new Set(ids ?? []));
+  return propIndex;
+}
 
 export function loadFamily(dir: 'props' | 'npcs', id: string): Promise<HTMLImageElement[]> {
   const key = `${dir}/${id}`;

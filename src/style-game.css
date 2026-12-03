@@ -201,22 +201,38 @@
 
 .wm-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 6px;
 }
 
 .wm-cell {
   position: relative;
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: 40px 1fr auto;
+  grid-template-areas:
+    'icon name ammo'
+    'icon desc desc';
   align-items: center;
-  gap: 2px;
+  column-gap: 8px;
+  row-gap: 1px;
   border: 2px solid #1a0f2c;
   border-radius: 10px;
   background: #ffffff14;
-  padding: 6px 4px;
+  padding: 5px 8px 5px 5px;
   font-size: 12px;
-  line-height: 1.1;
+  line-height: 1.15;
+  text-align: left;
+}
+
+.wm-name {
+  grid-area: name;
+}
+
+.wm-desc {
+  grid-area: desc;
+  font-family: system-ui, sans-serif;
+  font-size: 11px;
+  color: #d9cff0;
 }
 
 .wm-cell.sel {
@@ -229,12 +245,14 @@
 }
 
 .wm-icon {
+  grid-area: icon;
   width: 38px;
   height: 38px;
   object-fit: contain;
 }
 
 .wm-ammo {
+  grid-area: ammo;
   color: var(--accent);
   font-size: 11px;
 }

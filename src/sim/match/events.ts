@@ -17,6 +17,9 @@ export type GameEvent =
   | { e: 'turn'; team: number; char: number }
   | { e: 'say'; text: string }
   | { e: 'teleport'; x0: number; y0: number; x1: number; y1: number }
-  | { e: 'sound'; name: string };
+  | { e: 'sound'; name: string }
+  /** petit trou creusé sans explosion (taupe, marteau-piqueur, chalumeau, braises) */
+  | { e: 'dig'; x: number; y: number; r: number }
+  | { e: 'quake' };
 
 export type EventSink = (ev: GameEvent) => void;

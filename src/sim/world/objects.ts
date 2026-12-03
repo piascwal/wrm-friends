@@ -12,6 +12,8 @@ function moveObject(o: WorldObject, w: World): void {
     if (supported(o, w.terrain, o.r)) return;
     o.resting = false;
   }
+  const x0 = o.x;
+  const y0 = o.y;
   const c = stepBody(o, w.terrain, {
     r: o.r,
     gravity: o.chute ? GRAVITY * 0.3 : GRAVITY,
@@ -21,7 +23,9 @@ function moveObject(o: WorldObject, w: World): void {
     wind: o.chute ? w.wind * 0.02 : 0,
   });
   if (c.hit && c.ny < -0.5) o.chute = false;
-  if (c.hit && c.ny < -0.5 && Math.hypot(o.vx, o.vy) < 0.4) {
+  // posé, ou coincé dans un creux sans bouger
+  const stuck = c.hit && Math.hypot(o.x - x0, o.y - y0) < 0.2;
+  if ((c.hit && c.ny < -0.5 && Math.hypot(o.vx, o.vy) < 0.4) || stuck) {
     o.vx = o.vy = 0;
     o.resting = true;
   }

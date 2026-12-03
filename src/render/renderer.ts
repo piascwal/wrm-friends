@@ -5,7 +5,8 @@ import type { MatchAssets } from '../assets/match-assets';
 import type { GameEvent } from '../sim/match/events';
 import type { Match } from '../sim/match/match';
 import { BEAM_HALF } from '../sim/weapons/fire';
-import { drawChars, drawObjects, drawProjectiles, drawRopes } from './actors';
+import { drawChars, drawObjects, drawRopes } from './actors';
+import { drawProjectiles } from './projectile-view';
 import { Ambient } from './ambient';
 import { Backdrop } from './backdrop';
 import { Camera } from './camera';
@@ -27,6 +28,8 @@ export class Renderer {
   private readonly g: CanvasRenderingContext2D;
   private dpr = 1;
   private t = 0;
+  /** images de tremblement restantes (caisson de basses) */
+  private shake = 0;
   safeTop = 0;
 
   constructor(
@@ -67,6 +70,8 @@ export class Renderer {
   events(evs: GameEvent[]): void {
     for (const ev of evs) {
       if (ev.e === 'boom' && ev.carve) this.terrain.carve(ev.x, ev.y, ev.r);
+      else if (ev.e === 'dig') this.terrain.carve(ev.x, ev.y, ev.r);
+      else if (ev.e === 'quake') this.shake = 70;
       else if (ev.e === 'beam') this.terrain.beam(ev.x, ev.y, ev.angle, BEAM_HALF);
       else if (ev.e === 'say') this.hud.say(ev.text);
       else if (ev.e === 'turn') {
@@ -104,6 +109,11 @@ export class Renderer {
     g.translate(cam.vw / 2, cam.vh / 2);
     g.scale(cam.zoom, cam.zoom);
     g.translate(-cam.x, -cam.y);
+    if (this.shake > 0) {
+      this.shake -= steps;
+      const k = Math.min(1, this.shake / 30) * 4;
+      g.translate(Math.sin(this.t * 61) * k, Math.cos(this.t * 47) * k);
+    }
     drawWaterBack(g, cam, this.look, m.world.seaY, this.t);
     g.drawImage(this.terrain.canvas, 0, 0);
     drawObjects(g, m, this.assets);

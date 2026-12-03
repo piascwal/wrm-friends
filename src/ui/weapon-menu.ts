@@ -3,7 +3,8 @@
 import type { MatchAssets } from '../assets/match-assets';
 import type { Match } from '../sim/match/match';
 import { canUse } from '../sim/match/teams';
-import { CATEGORIES, WEAPONS } from '../sim/weapons/catalog';
+import { CATEGORIES, WEAPONS, weaponById } from '../sim/weapons/catalog';
+import { weaponArtUrl } from '../render/drawn';
 import { weaponImg } from '../render/icons';
 import { h } from './dom';
 
@@ -15,13 +16,11 @@ export interface WeaponMenuActions {
   close: () => void;
 }
 
-const HOOK_SVG =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="#dfe6ee" stroke-width="2.4" stroke-linecap="round"><path d="M12 20 V5"/><path d="M12 8 A4 4 0 0 1 6 11"/><path d="M12 8 A4 4 0 0 0 18 11"/><path d="M12 20 Q16 22 14 24" stroke="#b07a3c"/></svg>';
-
 function icon(m: Match, a: MatchAssets, id: string): HTMLElement {
-  if (id === 'grappin') return h('span.wm-icon', { html: HOOK_SVG });
   const img = weaponImg(a, id, m.current?.charId);
-  return img ? h('img.wm-icon', { src: img.src, alt: '' }) : h('span.wm-icon');
+  const art = weaponById(id)?.icon.draw;
+  const src = img?.src ?? (art ? weaponArtUrl(art) : null);
+  return src ? h('img.wm-icon', { src, alt: '' }) : h('span.wm-icon');
 }
 
 export function weaponMenu(m: Match, a: MatchAssets, act: WeaponMenuActions): HTMLElement {
@@ -38,6 +37,7 @@ export function weaponMenu(m: Match, a: MatchAssets, act: WeaponMenuActions): HT
         icon(m, a, w.id),
         h('span.wm-name', {}, w.name),
         h('span.wm-ammo', {}, wait || (n < 0 ? '∞' : `x${n}`)),
+        h('span.wm-desc', {}, w.desc),
       );
     });
     return h('div.wm-group', {}, h('h3', {}, cat.name), h('div.wm-grid', {}, ...cells));

@@ -7,6 +7,8 @@ export const CHAR_R = 6;
 /** hauteur d'un personnage debout, de ses pieds au sommet de sa tête */
 export const CHAR_H = 30;
 
+export type Gear = '' | 'parapluie' | 'helium';
+
 export type CharState = 'stand' | 'air' | 'rope' | 'jet' | 'dead';
 
 export interface Character {
@@ -40,6 +42,12 @@ export interface Character {
   fuel: number;
   /** dégâts reçus pendant le tour (affichés en fin de tour) */
   pending: number;
+  /** salto arrière : images depuis le départ (0 = aucun) */
+  flip: number;
+  /** images passées coincé contre le sol sans vraiment bouger (pour le forcer au repos) */
+  still: number;
+  /** équipement du tour : parapluie (chute lente) ou ballon d'hélium (gravité réduite) */
+  gear: Gear;
 }
 
 export interface Projectile {

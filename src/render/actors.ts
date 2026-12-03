@@ -2,10 +2,20 @@
    barils, mines qui clignotent, caisses en parachute, projectiles qui tournent, corde du grappin. */
 import type { MatchAssets } from '../assets/match-assets';
 import type { Match } from '../sim/match/match';
-import { CHAR_H, CHAR_R, type Character, type Projectile, type WorldObject } from '../sim/world/types';
+import { CHAR_H, CHAR_R, type Character, type WorldObject } from '../sim/world/types';
 import { TEAM_COLORS } from './look';
-import { drawCentered, drawHook, npcImg, propImg, weaponImg } from './icons';
+import { weaponById } from '../sim/weapons/catalog';
+import { drawWeaponArt } from './drawn';
+import { drawCentered, drawHook, propImg, weaponImg } from './icons';
 import { drawPose } from './sprite';
+
+/** Salto arrière : un tour complet, rapide au milieu, posé à l'arrivée. */
+function flipAngle(t: number): number {
+  const k = Math.min(1, t / FLIP_FRAMES);
+  return -Math.PI * 2 * (k * k * (3 - 2 * k));
+}
+
+const FLIP_FRAMES = 42;
 
 function poseOf(c: Character, m: Match): { pose: string; rot: number } {
   if (m.phase === 'over' && m.teams[c.team]!.cfg.camp === m.winner) return { pose: 'win', rot: 0 };
@@ -13,6 +23,7 @@ function poseOf(c: Character, m: Match): { pose: string; rot: number } {
     return { pose: 'fall', rot: Math.atan2(c.vy, Math.abs(c.vx) + 0.1) * 0.6 };
   if (c.state === 'rope' && c.rope)
     return { pose: 'jump', rot: Math.atan2(c.rope.ax - c.x, c.y - c.rope.ay) * c.facing };
+  if (c.state === 'air' && c.flip > 0) return { pose: 'jump', rot: flipAngle(c.flip) };
   if (c.state === 'air' || c.state === 'jet') return { pose: 'jump', rot: 0 };
   if (c.actT > 0 && c.act) return { pose: c.act, rot: 0 };
   if (c.hurt < 40) return { pose: 'hit', rot: 0 };
@@ -45,9 +56,10 @@ export function drawChars(g: CanvasRenderingContext2D, m: Match, a: MatchAssets)
   for (const c of m.world.chars) {
     if (!c.alive) continue;
     if (c.state === 'dead') {
-      gravestone(g, c);
+      if (!m.world.projs.some((p) => p.kind === 'plongeon' && p.owner === c.id)) gravestone(g, c);
       continue;
     }
+    if (c.gear) gear(g, c);
     const ch = a.chars.get(c.charId);
     const { pose, rot } = poseOf(c, m);
     if (!ch || !drawPose(g, ch, pose, c.x, c.y + CHAR_R, c.facing, CHAR_H, { rot })) {
@@ -58,6 +70,15 @@ export function drawChars(g: CanvasRenderingContext2D, m: Match, a: MatchAssets)
     if (c.id === m.charId && m.controllable && m.phase === 'play' && pose !== 'crouch')
       heldWeapon(g, c, m, a);
   }
+}
+
+/** Parapluie ouvert pendant la chute, ballon d'hélium tout le tour. */
+function gear(g: CanvasRenderingContext2D, c: Character): void {
+  if (c.gear === 'helium') {
+    drawWeaponArt(g, 'ballon-helium', c.x - c.facing * 6, c.y - 36, 16);
+    return;
+  }
+  if (c.state === 'air' && c.vy > 0.3 && !c.knocked) drawWeaponArt(g, 'parapluie', c.x, c.y - 30, 28);
 }
 
 function jetFlame(g: CanvasRenderingContext2D, c: Character, f: number): void {
@@ -75,9 +96,15 @@ function heldWeapon(g: CanvasRenderingContext2D, c: Character, m: Match, a: Matc
   const x = c.x + c.facing * 5;
   const y = c.y - 10;
   if (m.weapon === 'grappin') return drawHook(g, x + c.facing * 4, y, 9);
-  if (!img || m.weapon === 'uppercut') return;
+  if (m.weapon === 'uppercut' || m.weapon === 'pichenette') return;
   const rot = c.facing > 0 ? c.aim : -c.aim;
-  drawCentered(g, img, x + Math.cos(c.aim) * c.facing * 4, y + Math.sin(c.aim) * 4, 13, rot, c.facing < 0);
+  const hx = x + Math.cos(c.aim) * c.facing * 4;
+  const hy = y + Math.sin(c.aim) * 4;
+  if (img) drawCentered(g, img, hx, hy, 13, rot, c.facing < 0);
+  else {
+    const art = weaponById(m.weapon)?.icon.draw;
+    if (art) drawWeaponArt(g, art, hx, hy, 12, c.facing > 0 ? rot : -rot, c.facing < 0);
+  }
 }
 
 export function drawRopes(g: CanvasRenderingContext2D, m: Match): void {
@@ -140,54 +167,4 @@ function parachute(g: CanvasRenderingContext2D, x: number, y: number): void {
 
 export function drawObjects(g: CanvasRenderingContext2D, m: Match, a: MatchAssets): void {
   for (const o of m.world.objs) if (o.alive) drawObject(g, o, a, m.world.frame);
-}
-
-const PROJ_IMG: Record<string, { kind: 'prop' | 'npc'; id: string; w: number }> = {
-  pile: { kind: 'prop', id: 'arme-pile', w: 13 },
-  bidon: { kind: 'prop', id: 'bidon', w: 10 },
-  cd: { kind: 'prop', id: 'arme-boitier-cd', w: 11 },
-  disc: { kind: 'prop', id: 'arme-minidisc', w: 7 },
-  baril: { kind: 'prop', id: 'baril', w: 14 },
-  or: { kind: 'prop', id: 'tonneau-or', w: 14 },
-  vache: { kind: 'prop', id: 'vache', w: 34 },
-  frisbee: { kind: 'prop', id: 'arme-frisbee', w: 12 },
-  pigeon: { kind: 'npc', id: 'pigeon', w: 16 },
-  castor: { kind: 'npc', id: 'castor', w: 14 },
-};
-
-function drawProjectile(g: CanvasRenderingContext2D, p: Projectile, a: MatchAssets): void {
-  if (p.kind === 'oeuf') {
-    g.fillStyle = '#2b2b2b';
-    g.beginPath();
-    g.ellipse(p.x, p.y, 3, 4, 0, 0, Math.PI * 2);
-    g.fill();
-    return;
-  }
-  const spec = PROJ_IMG[p.kind];
-  const img = spec ? (spec.kind === 'prop' ? propImg(a, spec.id) : npcImg(a, spec.id)) : null;
-  if (!img || !spec) {
-    g.fillStyle = '#222';
-    g.beginPath();
-    g.arc(p.x, p.y, p.r, 0, Math.PI * 2);
-    g.fill();
-    return;
-  }
-  const flip = p.vx < 0 || (p.kind === 'castor' && p.tx < 0);
-  const rot =
-    p.kind === 'pigeon' || p.kind === 'castor' ? 0 : p.kind === 'pile' ? p.angle - Math.PI / 4 : p.angle;
-  drawCentered(g, img, p.x, p.y, spec.w, rot, flip && (p.kind === 'pigeon' || p.kind === 'castor'));
-  if (p.fuse > 0) {
-    g.font = 'bold 9px "Pixelify Sans", sans-serif';
-    g.textAlign = 'center';
-    g.fillStyle = '#fff';
-    g.strokeStyle = '#000';
-    g.lineWidth = 2.5;
-    const s = String(Math.ceil(p.fuse / 60));
-    g.strokeText(s, p.x, p.y - 9);
-    g.fillText(s, p.x, p.y - 9);
-  }
-}
-
-export function drawProjectiles(g: CanvasRenderingContext2D, m: Match, a: MatchAssets): void {
-  for (const p of m.world.projs) drawProjectile(g, p, a);
 }
