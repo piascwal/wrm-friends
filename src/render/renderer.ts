@@ -4,7 +4,6 @@
 import type { MatchAssets } from '../assets/match-assets';
 import type { GameEvent } from '../sim/match/events';
 import type { Match } from '../sim/match/match';
-import { BEAM_HALF } from '../sim/weapons/fire';
 import { drawChars, drawObjects, drawRopes } from './actors';
 import { drawProjectiles } from './projectile-view';
 import { Ambient } from './ambient';
@@ -30,6 +29,9 @@ export class Renderer {
   private t = 0;
   /** images de tremblement restantes (caisson de basses) */
   private shake = 0;
+  /** dernier impact à montrer, et pendant combien d'images encore */
+  private focus = { x: 0, y: 0 };
+  private hold = 0;
   safeTop = 0;
 
   constructor(
@@ -71,27 +73,39 @@ export class Renderer {
     for (const ev of evs) {
       if (ev.e === 'boom' && ev.carve) this.terrain.carve(ev.x, ev.y, ev.r);
       else if (ev.e === 'dig') this.terrain.carve(ev.x, ev.y, ev.r);
-      else if (ev.e === 'quake') this.shake = 70;
-      else if (ev.e === 'beam') this.terrain.beam(ev.x, ev.y, ev.angle, BEAM_HALF);
+      else if (ev.e === 'pulse') this.shake = Math.max(this.shake, 18);
+      if (ev.e === 'boom' || ev.e === 'zap')
+        this.showImpact(ev.e === 'boom' ? ev.x : ev.x1, ev.e === 'boom' ? ev.y : ev.y1, 100);
+      else if (ev.e === 'hurt') this.showImpact(ev.x, ev.y, 90);
       else if (ev.e === 'say') this.hud.say(ev.text);
       else if (ev.e === 'turn') {
         const c = this.m.world.charById(ev.char);
         if (c) this.hud.say(`À ${c.name} de jouer !`, TEAM_COLORS[ev.team]);
+        this.hold = Math.min(this.hold, 40);
         this.cam.release();
       } else if (ev.e === 'fire') this.cam.release();
       this.fx.onEvent(ev, this.m);
     }
   }
 
-  /** La caméra suit le projectile le plus récent, sinon le pote qui joue. */
-  private followAction(): void {
+  /** Garde la caméra un moment sur un impact, le temps de voir les dégâts. */
+  private showImpact(x: number, y: number, frames: number): void {
+    this.focus = { x, y };
+    this.hold = Math.max(this.hold, frames);
+  }
+
+  /** La caméra suit le projectile le plus récent, puis reste sur l'impact, puis revient au pote qui joue. */
+  private followAction(steps: number): void {
     const m = this.m;
     const p = m.world.projs[m.world.projs.length - 1];
     const c = m.current;
     const falling = m.world.chars.find((ch) => ch.alive && ch.knocked && Math.hypot(ch.vx, ch.vy) > 2);
     if (p && p.y > -150) this.cam.follow(p.x, p.y, 0.08);
     else if (falling) this.cam.follow(falling.x, falling.y, 0.06);
-    else if (c && c.alive) this.cam.follow(c.x, c.y - 20, 0.06);
+    else if (this.hold > 0) {
+      this.hold -= steps;
+      this.cam.follow(this.focus.x, this.focus.y, 0.06);
+    } else if (c && c.alive) this.cam.follow(c.x, c.y - 20, 0.06);
   }
 
   /** Une image d'affichage ; `steps` : images de simulation écoulées depuis la précédente. */
@@ -100,7 +114,7 @@ export class Renderer {
     const g = this.g;
     this.t += dt;
     for (let i = 0; i < steps; i++) this.fx.update(m.world.wind);
-    this.followAction();
+    this.followAction(steps);
     const cam = this.cam;
     g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     g.imageSmoothingEnabled = true;

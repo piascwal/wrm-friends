@@ -29,139 +29,171 @@ function rect(g: G, fill: string, x: number, y: number, w: number, h: number, s:
   g.fillRect(x * s, y * s, w * s, h * s);
 }
 
-export function drawFlame(g: G, s: number, t = 0): void {
-  const k = 1 + Math.sin(t * 0.4) * 0.12;
-  poly(g, '#ff7a1a', [-0.3, 0.4, 0.3, 0.4, 0.2, -0.1 * k, 0, -0.5 * k, -0.2, -0.1 * k], s);
-  poly(g, '#ffd23a', [-0.15, 0.4, 0.15, 0.4, 0.08, 0.05, 0, -0.2 * k, -0.08, 0.05], s);
+function ring(g: G, color: string, x: number, y: number, r: number, w: number, s: number): void {
+  g.strokeStyle = color;
+  g.lineWidth = w * s;
+  g.beginPath();
+  g.arc(x * s, y * s, r * s, 0, Math.PI * 2);
+  g.stroke();
 }
 
 const DRAWERS: Record<string, (g: G, s: number) => void> = {
-  'pistolet-bouchon': (g, s) => {
-    rect(g, '#5d8fd6', -0.4, -0.18, 0.7, 0.2, s);
-    poly(g, '#3d5f99', [-0.35, 0.02, -0.12, 0.02, -0.2, 0.4, -0.42, 0.4], s);
-    rect(g, '#c79a5b', 0.3, -0.16, 0.14, 0.16, s);
+  bulle: (g, s) => {
+    disc(g, 'rgba(170,230,255,0.35)', 0, 0, 0.42, s);
+    ring(g, 'rgba(220,245,255,0.9)', 0, 0, 0.42, 0.05, s);
+    disc(g, 'rgba(255,255,255,0.85)', -0.16, -0.18, 0.08, s);
   },
-  'arc-ventouse': (g, s) => {
-    g.strokeStyle = '#8a5a2b';
-    g.lineWidth = s * 0.09;
-    g.beginPath();
-    g.arc(-0.2 * s, 0, 0.42 * s, -1.2, 1.2);
-    g.stroke();
-    g.strokeStyle = '#eee';
-    g.lineWidth = s * 0.03;
-    g.beginPath();
-    g.moveTo(-0.05 * s, -0.39 * s);
-    g.lineTo(-0.05 * s, 0.39 * s);
-    g.stroke();
-    DRAWERS.fleche!(g, s);
-  },
-  fleche: (g, s) => {
-    rect(g, '#d9c38a', -0.42, -0.03, 0.72, 0.06, s);
-    poly(g, '#3fae49', [-0.45, -0.1, -0.3, 0, -0.45, 0.1], s);
-    disc(g, '#e53935', 0.34, 0, 0.09, s);
-  },
-  ananas: (g, s) => {
-    poly(g, '#3f9a3a', [-0.05, -0.2, -0.22, -0.5, 0, -0.32, 0.2, -0.52, 0.06, -0.2], s);
-    g.fillStyle = '#e9b52c';
-    g.beginPath();
-    g.ellipse(0, 0.12, 0.25 * s, 0.33 * s, 0, 0, Math.PI * 2);
-    g.fill();
-    g.strokeStyle = '#a8761b';
-    g.lineWidth = s * 0.03;
-    for (const d of [-0.16, 0, 0.16]) {
-      g.beginPath();
-      g.moveTo((d - 0.2) * s, -0.1 * s);
-      g.lineTo((d + 0.2) * s, 0.4 * s);
-      g.moveTo((d + 0.2) * s, -0.1 * s);
-      g.lineTo((d - 0.2) * s, 0.4 * s);
-      g.stroke();
-    }
-  },
-  tranche: (g, s) => {
-    poly(g, '#f3cf4a', [-0.4, 0.2, 0.4, 0.2, 0, -0.35], s);
-    poly(g, '#e09a2a', [-0.4, 0.2, 0.4, 0.2, 0.36, 0.3, -0.36, 0.3], s);
-  },
-  'sauce-piquante': (g, s) => {
-    rect(g, '#c62828', -0.16, -0.1, 0.32, 0.5, s);
-    rect(g, '#c62828', -0.07, -0.34, 0.14, 0.26, s);
-    rect(g, '#f5f0e0', -0.16, 0.05, 0.32, 0.16, s);
+  lasso: (g, s) => {
     g.save();
-    g.translate(0, -0.42 * s);
-    drawFlame(g, s * 0.35);
+    g.scale(1, 0.55);
+    ring(g, '#c08a4a', 0.08, -0.2, 0.3, 0.08, s);
     g.restore();
-  },
-  taupe: (g, s) => {
-    g.fillStyle = '#4a3a30';
+    g.strokeStyle = '#c08a4a';
+    g.lineWidth = 0.08 * s;
     g.beginPath();
-    g.ellipse(-0.04 * s, 0.08 * s, 0.36 * s, 0.25 * s, 0, 0, Math.PI * 2);
-    g.fill();
-    disc(g, '#f19bb0', 0.33, 0.08, 0.08, s);
-    poly(g, '#f2c230', [-0.25, -0.12, 0.12, -0.12, 0.06, -0.32, -0.2, -0.32], s);
-    disc(g, '#fff6b0', -0.04, -0.24, 0.05, s);
-    rect(g, '#9aa3ab', 0.36, 0.05, 0.12, 0.06, s);
-  },
-  barbecue: (g, s) => {
-    g.fillStyle = '#2b2b2b';
-    g.beginPath();
-    g.arc(0, -0.05 * s, 0.38 * s, 0, Math.PI);
-    g.fill();
-    rect(g, '#555', -0.4, -0.08, 0.8, 0.05, s);
-    for (const x of [-0.25, 0, 0.22]) disc(g, '#ff5a1f', x, -0.14, 0.08, s);
-    rect(g, '#2b2b2b', -0.25, 0.25, 0.05, 0.22, s);
-    rect(g, '#2b2b2b', 0.2, 0.25, 0.05, 0.22, s);
-  },
-  poele: (g, s) => {
-    disc(g, '#2f3438', -0.12, 0, 0.3, s);
-    disc(g, '#4b545b', -0.12, 0, 0.22, s);
-    rect(g, '#6b4a2a', 0.16, -0.05, 0.32, 0.1, s);
-  },
-  cape: (g, s) => {
-    poly(g, '#d32f2f', [-0.2, -0.4, 0.2, -0.4, 0.38, 0.42, 0, 0.32, -0.38, 0.42], s);
-    poly(g, '#f2c230', [-0.2, -0.4, 0.2, -0.4, 0.14, -0.3, -0.14, -0.3], s);
-  },
-  'marteau-piqueur': (g, s) => {
-    rect(g, '#333', -0.38, -0.42, 0.76, 0.09, s);
-    rect(g, '#f2c230', -0.2, -0.34, 0.4, 0.42, s);
-    rect(g, '#777', -0.05, 0.08, 0.1, 0.24, s);
-    poly(g, '#bbb', [-0.05, 0.32, 0.05, 0.32, 0, 0.46], s);
-  },
-  chalumeau: (g, s) => {
-    rect(g, '#2e6db4', -0.42, -0.2, 0.2, 0.5, s);
-    rect(g, '#888', -0.22, -0.04, 0.34, 0.08, s);
-    poly(g, '#5ec8ff', [0.12, -0.08, 0.46, 0, 0.12, 0.08], s);
-  },
-  parapluie: (g, s) => {
-    const cols = ['#e53935', '#fbc02d', '#1e88e5', '#43a047'];
-    for (let i = 0; i < 4; i++) {
-      g.fillStyle = cols[i]!;
-      g.beginPath();
-      g.moveTo(0, -0.05 * s);
-      g.arc(0, -0.05 * s, 0.42 * s, Math.PI + (i * Math.PI) / 4, Math.PI + ((i + 1) * Math.PI) / 4);
-      g.fill();
-    }
-    rect(g, '#5a3d22', -0.025, -0.05, 0.05, 0.45, s);
-  },
-  'ballon-helium': (g, s) => {
-    g.fillStyle = '#e53935';
-    g.beginPath();
-    g.ellipse(0, -0.12 * s, 0.26 * s, 0.32 * s, 0, 0, Math.PI * 2);
-    g.fill();
-    disc(g, 'rgba(255,255,255,0.5)', -0.08, -0.24, 0.06, s);
-    g.strokeStyle = '#ddd';
-    g.lineWidth = s * 0.03;
-    g.beginPath();
-    g.moveTo(0, 0.2 * s);
-    g.quadraticCurveTo(0.1 * s, 0.32 * s, 0, 0.46 * s);
+    g.moveTo(-0.2 * s, -0.05 * s);
+    g.quadraticCurveTo(-0.45 * s, 0.25 * s, -0.2 * s, 0.42 * s);
     g.stroke();
   },
-  meteore: (g, s) => {
-    poly(g, '#ff8a1f', [-0.5, -0.45, 0.1, -0.12, -0.1, 0.12], s);
-    poly(g, '#ffd23a', [-0.32, -0.3, 0.1, -0.06, -0.04, 0.06], s);
-    disc(g, '#5a4a42', 0.12, 0.12, 0.24, s);
-    disc(g, '#3a302b', 0.18, 0.18, 0.08, s);
+  boomerang: (g, s) => {
+    poly(g, '#c9772e', [-0.45, 0.2, -0.05, -0.38, 0.45, 0.2, 0.32, 0.3, -0.05, -0.12, -0.32, 0.3], s);
+    poly(g, '#f2c230', [-0.3, 0.12, -0.05, -0.24, 0.3, 0.12, 0.26, 0.16, -0.05, -0.16, -0.26, 0.16], s);
+  },
+  'feu-artifice': (g, s) => {
+    rect(g, '#d32f2f', -0.12, -0.2, 0.24, 0.45, s);
+    rect(g, '#fbc02d', -0.12, -0.05, 0.24, 0.08, s);
+    poly(g, '#1e88e5', [-0.16, -0.2, 0.16, -0.2, 0, -0.45], s);
+    rect(g, '#8a5a2b', -0.02, 0.25, 0.04, 0.22, s);
+  },
+  etincelle: (g, s) => {
+    poly(
+      g,
+      '#fff27a',
+      [0, -0.45, 0.12, -0.12, 0.45, 0, 0.12, 0.12, 0, 0.45, -0.12, 0.12, -0.45, 0, -0.12, -0.12],
+      s,
+    );
+  },
+  'chewing-gum': (g, s) => {
+    g.fillStyle = '#ff7ab8';
+    g.beginPath();
+    g.ellipse(0, 0, 0.36 * s, 0.26 * s, 0, 0, Math.PI * 2);
+    g.fill();
+    disc(g, '#ffb3d6', -0.12, -0.08, 0.08, s);
+  },
+  petanque: (g, s) => {
+    disc(g, '#8f99a3', 0, 0, 0.36, s);
+    ring(g, '#5f6870', 0, 0, 0.24, 0.04, s);
+    disc(g, '#d7dde2', -0.12, -0.13, 0.08, s);
+  },
+  'boule-disco': (g, s) => {
+    disc(g, '#b8c4d0', 0, 0, 0.38, s);
+    g.fillStyle = '#eef6ff';
+    for (let i = -3; i <= 3; i++)
+      for (let j = -3; j <= 3; j++)
+        if ((i + j) % 2 === 0 && i * i + j * j < 9) g.fillRect(i * 0.1 * s, j * 0.1 * s, 0.07 * s, 0.07 * s);
+    rect(g, '#555', -0.02, -0.5, 0.04, 0.12, s);
+  },
+  'nuage-orage': (g, s) => {
+    for (const [x, y, r] of [
+      [-0.2, 0, 0.2],
+      [0.05, -0.1, 0.25],
+      [0.25, 0.02, 0.18],
+    ] as const)
+      disc(g, '#55606e', x, y, r, s);
+    poly(
+      g,
+      '#ffe14d',
+      [0.02, 0.1, 0.14, 0.1, 0.06, 0.26, 0.16, 0.26, -0.04, 0.5, 0.02, 0.32, -0.08, 0.32],
+      s,
+    );
+  },
+  montgolfiere: (g, s) => {
+    disc(g, '#e53935', 0, -0.12, 0.32, s);
+    poly(g, '#fbc02d', [-0.1, -0.42, 0.1, -0.42, 0.14, 0.15, -0.14, 0.15], s);
+    rect(g, '#8a5a2b', -0.12, 0.3, 0.24, 0.14, s);
+    rect(g, '#5a3d22', -0.1, 0.15, 0.02, 0.15, s);
+    rect(g, '#5a3d22', 0.08, 0.15, 0.02, 0.15, s);
+  },
+  sac: (g, s) => {
+    poly(g, '#c9a66b', [-0.25, -0.1, 0.25, -0.1, 0.3, 0.35, -0.3, 0.35], s);
+    poly(g, '#a8854e', [-0.1, -0.1, 0.1, -0.1, 0.05, -0.3, -0.05, -0.3], s);
+  },
+  enclume: (g, s) => {
+    poly(
+      g,
+      '#3a3f45',
+      [
+        -0.45, -0.25, 0.3, -0.25, 0.45, -0.12, 0.15, -0.05, 0.15, 0.15, 0.3, 0.3, -0.3, 0.3, -0.15, 0.15,
+        -0.15, -0.05, -0.45, -0.1,
+      ],
+      s,
+    );
+    rect(g, '#6b737b', -0.4, -0.25, 0.65, 0.05, s);
+  },
+  'voiture-telecommandee': (g, s) => {
+    poly(
+      g,
+      '#e53935',
+      [-0.42, 0.1, -0.38, -0.08, -0.15, -0.1, -0.05, -0.25, 0.2, -0.25, 0.3, -0.08, 0.42, -0.05, 0.42, 0.1],
+      s,
+    );
+    disc(g, '#222', -0.25, 0.14, 0.11, s);
+    disc(g, '#222', 0.25, 0.14, 0.11, s);
+    rect(g, '#8fd3ff', -0.02, -0.21, 0.18, 0.1, s);
+    rect(g, '#999', 0.3, -0.45, 0.02, 0.2, s);
+  },
+  aimant: (g, s) => {
+    g.strokeStyle = '#d32f2f';
+    g.lineWidth = 0.2 * s;
+    g.beginPath();
+    g.arc(0, -0.05 * s, 0.25 * s, Math.PI, 0, true);
+    g.stroke();
+    rect(g, '#cfd6de', -0.35, -0.12, 0.2, 0.14, s);
+    rect(g, '#cfd6de', 0.15, -0.12, 0.2, 0.14, s);
+  },
+  souffleur: (g, s) => {
+    rect(g, '#f57c00', -0.4, -0.18, 0.32, 0.3, s);
+    rect(g, '#555', -0.3, -0.32, 0.12, 0.14, s);
+    poly(g, '#9e9e9e', [-0.08, -0.08, 0.45, -0.02, 0.45, 0.08, -0.08, 0.06], s);
+  },
+  skate: (g, s) => {
+    poly(g, '#7b4fd6', [-0.45, -0.05, 0.45, -0.05, 0.4, 0.06, -0.4, 0.06], s);
+    disc(g, '#f2c230', -0.28, 0.14, 0.07, s);
+    disc(g, '#f2c230', 0.28, 0.14, 0.07, s);
+  },
+  aspirateur: (g, s) => {
+    rect(g, '#1e88e5', -0.42, -0.1, 0.3, 0.3, s);
+    disc(g, '#333', -0.35, 0.22, 0.06, s);
+    disc(g, '#333', -0.18, 0.22, 0.06, s);
+    rect(g, '#9e9e9e', -0.12, -0.02, 0.42, 0.07, s);
+    poly(g, '#555', [0.28, -0.1, 0.45, -0.18, 0.45, 0.22, 0.28, 0.12], s);
+  },
+  echangeur: (g, s) => {
+    poly(g, '#26c6da', [-0.4, -0.12, 0.2, -0.12, 0.2, -0.3, 0.45, -0.05, 0.2, 0.2, 0.2, 0.02, -0.4, 0.02], s);
+    poly(
+      g,
+      '#ff7043',
+      [0.4, 0.15, -0.2, 0.15, -0.2, 0.33, -0.45, 0.08, -0.2, -0.17, -0.2, 0.01, 0.4, 0.01],
+      s,
+    );
+  },
+  conque: (g, s) => {
+    poly(g, '#f6c9a8', [-0.45, 0.1, 0.1, -0.35, 0.4, -0.15, 0.35, 0.25, -0.1, 0.3], s);
+    poly(g, '#e89b7b', [-0.45, 0.1, -0.1, 0.3, -0.05, 0.12], s);
+    ring(g, '#c9785a', 0.18, -0.02, 0.1, 0.04, s);
+  },
+  'trou-noir': (g, s) => {
+    rect(g, 'rgba(190,225,255,0.45)', -0.3, -0.32, 0.6, 0.72, s);
+    rect(g, '#9e9e9e', -0.32, -0.4, 0.64, 0.1, s);
+    disc(g, '#7c4dff', 0, 0.06, 0.2, s);
+    disc(g, '#0b0614', 0, 0.06, 0.13, s);
+  },
+  trampoline: (g, s) => {
+    rect(g, '#1e88e5', -0.45, -0.1, 0.9, 0.08, s);
+    rect(g, '#555', -0.4, -0.02, 0.05, 0.3, s);
+    rect(g, '#555', 0.35, -0.02, 0.05, 0.3, s);
   },
   grappin: (g, s) => drawHook(g, 0, 0, s),
-  flamme: (g, s) => drawFlame(g, s),
 };
 
 /** Dessine l'arme `id` ; false si aucun dessin n'existe. */

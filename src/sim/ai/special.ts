@@ -1,5 +1,5 @@
 /* Les coups que le CPU repère sans simulation : coup au contact, lance-donuts en ligne de mire,
-   et de temps en temps une arme du ciel ou le pigeon sur l'ennemi le plus faible. */
+   et de temps en temps l'enclume ou le nuage d'orage sur l'ennemi le plus faible. */
 import type { Match } from '../match/match';
 import { canUse } from '../match/teams';
 import type { Character } from '../world/types';
@@ -52,7 +52,7 @@ export function specialShot(
   }
   const weak = enemies[0];
   if (weak && level >= 3 && Math.random() < 0.5) {
-    for (const id of ['vache', 'goelands', 'pigeon']) {
+    for (const id of ['enclume', 'orage']) {
       if (!canUse(team, id, m.round)) continue;
       const target = { x: weak.x, y: weak.y - 6 };
       const facing = weak.x < me.x ? -1 : 1;
@@ -62,7 +62,7 @@ export function specialShot(
         aim: -0.9,
         power: 0.55,
         fuse: 3,
-        score: id === 'vache' ? 70 : 50,
+        score: id === 'enclume' ? 60 : 50,
         target,
       });
       break;

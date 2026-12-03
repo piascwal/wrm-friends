@@ -59,7 +59,7 @@ function groundControl(ch: Character, t: Terrain, inp: CharInput, sink: EventSin
     ch.walkPhase += WALK_SPEED;
     // une marche tous les 1/WALK_SPEED images, pixel par pixel
     const before = Math.floor(ch.walkPhase - WALK_SPEED);
-    const steps = Math.floor(ch.walkPhase) - before;
+    const steps = (Math.floor(ch.walkPhase) - before) * (ch.gear === 'skate' ? 3 : 1);
     for (let i = 0; i < steps && ch.state === 'stand'; i++) if (!stepWalk(ch, t, dir)) break;
   }
   if (has(inp.held, BTN.up)) ch.aim = Math.max(AIM_MIN, ch.aim - AIM_SPEED);
@@ -67,7 +67,7 @@ function groundControl(ch: Character, t: Terrain, inp: CharInput, sink: EventSin
   if (ch.state !== 'stand') return;
   if (has(inp.pressed, BTN.jump)) {
     ch.state = 'air';
-    ch.vx = ch.facing * 2.1;
+    ch.vx = ch.facing * (ch.gear === 'skate' ? 4.2 : 2.1);
     ch.vy = -3.7;
     ch.y -= 1;
     sink({ e: 'jump', id: ch.id });
@@ -113,8 +113,7 @@ function airStep(ch: Character, t: Terrain, sink: EventSink): void {
   const y0 = ch.y;
   const c = stepBody(ch, t, {
     r: CHAR_R,
-    gravity: ch.gear === 'helium' ? GRAVITY * 0.4 : GRAVITY,
-    maxFall: ch.gear === 'parapluie' && !ch.knocked ? 1.1 : undefined,
+    gravity: GRAVITY,
     bounce: ch.knocked ? 0.35 : 0.05,
     friction: ch.knocked ? 0.12 : 0.4,
   });

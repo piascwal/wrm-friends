@@ -59,8 +59,12 @@ Chaque push sur `main` vérifie, construit et publie sur GitHub Pages.
 
 1. Version complète (faite) : génération de niveaux, 18 armes, IA à 5 niveaux, équipes et alliances,
    Wi-Fi local, PWA hors ligne.
-2. Premiers retours (fait) : fin de tour qui restait bloquée, vrai salto arrière, 37 armes en 7 familles
+2. Premiers retours (fait) : fin de tour qui restait bloquée, vrai salto arrière, 37 armes en 7 familles (remplacées ensuite)
    avec leur description dans le menu. Les armes sans image dans la banque sont dessinées en attendant :
    leurs prompts sont dans l'atelier de la banque (onglet Décor, « À créer »), et `needs.json` les demande
    déjà, donc elles apparaîtront à la construction qui suit leur ajout.
-3. Ensuite, selon les retours : réglages d'armes, nouveaux thèmes, sons, statistiques de fin de partie.
+3. Deuxièmes retours (fait) : 31 armes, presque toutes inventées (bulle de savon, lasso, boomerang,
+   boule disco, nuage d'orage, enclume, aimant, trou noir…), autour de quelques bases du genre (fusée,
+   grenade, tir droit, mine, grappin) ; le vent sur tout ce qui vole, selon le poids ; la caméra reste sur
+   l'impact avant de revenir ; jusqu'à 8 potes par équipe.
+4. Ensuite, selon les retours : réglages d'armes, nouveaux thèmes, sons, statistiques de fin de partie.

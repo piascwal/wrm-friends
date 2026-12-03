@@ -1,11 +1,9 @@
 /* Dans le monde, par-dessus les potes : étiquettes (nom et points de vie aux couleurs de l'équipe),
-   flèche sur celui qui joue, viseur, jauge de puissance, cible choisie, aperçu de la planche. */
+   flèche sur celui qui joue, viseur, jauge de puissance, cible choisie et portée des armes à cible. */
 import type { Match } from '../sim/match/match';
 import { weaponById } from '../sim/weapons/catalog';
-import { BEAM_HALF } from '../sim/weapons/fire';
 import { CHAR_H, CHAR_R } from '../sim/world/types';
 import { TEAM_COLORS, TEAM_DARK } from './look';
-import { drawBeam } from './terrain-view';
 
 function label(
   g: CanvasRenderingContext2D,
@@ -118,9 +116,4 @@ export function drawAim(g: CanvasRenderingContext2D, m: Match, t: number): void 
   if (def.aim) crosshair(g, bx + dx * 40, by + dy * 40);
   if (m.charging) powerGauge(g, bx, by, dx, dy, m.power);
   if (m.target) targetMark(g, m.target.x, m.target.y, t);
-  if (def.id === 'planche' && m.target) {
-    g.globalAlpha = 0.6;
-    drawBeam(g, m.target.x, m.target.y, c.aim * 0.9, BEAM_HALF);
-    g.globalAlpha = 1;
-  }
 }

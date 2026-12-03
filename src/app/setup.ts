@@ -74,6 +74,9 @@ export function saveSetup(s: Setup): void {
   }
 }
 
+/** Nombres de potes par équipe proposés (un même pote peut revenir plusieurs fois). */
+export const TEAM_SIZES = [1, 2, 3, 4, 5, 6, 7, 8];
+
 /** Complète ou raccourcit les équipes au nombre de potes voulu, sans doublon si possible. */
 export function fitMembers(s: Setup): void {
   const used = new Set(s.teams.flatMap((t) => t.members));

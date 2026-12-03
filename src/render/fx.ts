@@ -1,6 +1,7 @@
 /* Les effets : boule de feu, fumée, éclats de terre, étincelles, gerbes d'eau, chiffres des dégâts,
    onomatopées, traînée du lance-donuts, éclat du téléporteur, goélands du raid. */
 import type { MatchAssets } from '../assets/match-assets';
+import { weaponFx } from './fx-weapons';
 import type { GameEvent } from '../sim/match/events';
 import type { Match } from '../sim/match/match';
 import type { Look } from './look';
@@ -24,6 +25,8 @@ interface Part {
   y1?: number;
 }
 
+export type NewPart = Partial<Part> & { k: Kind; x: number; y: number };
+
 const WORDS = ['BOUM !', 'PAF !', 'BAM !', 'KABOUM !', 'POUF !', 'VLAN !'];
 
 export class Fx {
@@ -34,7 +37,7 @@ export class Fx {
     private readonly assets: MatchAssets,
   ) {}
 
-  private add(p: Partial<Part> & { k: Kind; x: number; y: number }): void {
+  add(p: NewPart): void {
     if (this.parts.length > 900) return;
     this.parts.push({ vx: 0, vy: 0, life: 0, max: 40, size: 3, color: '#fff', ...p });
   }
@@ -142,6 +145,8 @@ export class Fx {
         color,
         text: ev.e === 'heal' ? `+${ev.n}` : `-${ev.n}`,
       });
+    } else if (ev.e === 'rope' || ev.e === 'beamray' || ev.e === 'zap' || ev.e === 'pulse') {
+      weaponFx(ev, (p) => this.add(p));
     } else if (ev.e === 'shot') {
       this.add({ k: 'line', x: ev.x0, y: ev.y0, x1: ev.x1, y1: ev.y1, max: 12, size: 1.5, color: '#fff4c2' });
     } else if (ev.e === 'teleport') {

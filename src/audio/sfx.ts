@@ -14,11 +14,18 @@ let lastBounce = 0;
 /** Les petits bruits nommés de la simulation. */
 function named(name: string): void {
   if (name === 'mine') tone({ type: 'square', from: 1200, dur: 0.08, gain: 0.12 });
-  else if (name === 'drill') hiss({ dur: 0.6, freq: 300, q: 4, gain: 0.18, type: 'bandpass' });
-  else if (name === 'gong') {
-    tone({ type: 'triangle', from: 180, dur: 0.6, gain: 0.3 });
-    tone({ type: 'sine', from: 470, dur: 0.5, gain: 0.12 });
-  } else if (name === 'thwack') tone({ type: 'square', from: 500, to: 140, dur: 0.08, gain: 0.15 });
+  else if (name === 'drill') hiss({ dur: 1.5, freq: 300, q: 4, gain: 0.18, type: 'bandpass' });
+  else if (name === 'wind') hiss({ dur: 1.8, freq: 700, q: 0.7, gain: 0.2, type: 'bandpass' });
+  else if (name === 'clang') {
+    tone({ type: 'triangle', from: 220, dur: 0.7, gain: 0.3 });
+    tone({ type: 'sine', from: 590, dur: 0.5, gain: 0.12 });
+  } else if (name === 'slap') hiss({ dur: 0.08, freq: 2000, q: 1, gain: 0.35, type: 'bandpass' });
+  else if (name === 'splat') tone({ type: 'sine', from: 300, to: 80, dur: 0.12, gain: 0.2 });
+  else if (name === 'bubble') tone({ type: 'sine', from: 300, to: 900, dur: 0.2, gain: 0.12 });
+  else if (name === 'pop') tone({ type: 'sine', from: 1200, to: 300, dur: 0.06, gain: 0.2 });
+  else if (name === 'firework') hiss({ dur: 0.6, freq: 4000, to: 1500, q: 1, gain: 0.25, type: 'highpass' });
+  else if (name === 'disco') tone({ type: 'square', from: 523, dur: 0.12, gain: 0.08 });
+  else if (name === 'conch') tone({ type: 'sawtooth', from: 147, to: 165, dur: 1.4, gain: 0.15 });
   else if (name === 'gear') tone({ type: 'triangle', from: 400, to: 800, dur: 0.15, gain: 0.12 });
 }
 
@@ -30,7 +37,7 @@ export const sfx = {
       case 'fire':
         if (ev.weapon === 'donuts' || ev.weapon === 'bouchons')
           hiss({ dur: 0.12, freq: 2500, gain: 0.4, type: 'highpass' });
-        else if (['uppercut', 'dauphin', 'poele', 'pichenette'].includes(ev.weapon))
+        else if (['uppercut', 'gifle'].includes(ev.weapon))
           tone({ type: 'square', from: 300, to: 90, dur: 0.12, gain: 0.2 });
         else hiss({ dur: 0.25, freq: 600, to: 2400, q: 2, gain: 0.25 });
         return;
@@ -69,10 +76,17 @@ export const sfx = {
         return;
       case 'sound':
         return named(ev.name);
-      case 'quake':
-        tone({ type: 'sine', from: 55, to: 38, dur: 1.4, gain: 0.6 });
-        hiss({ dur: 1.2, freq: 200, to: 60, q: 0.5, gain: 0.3, type: 'lowpass' });
+      case 'pulse':
+        tone({ type: 'sine', from: 70, to: 40, dur: 0.5, gain: 0.6 });
         return;
+      case 'zap':
+        hiss({ dur: 0.35, freq: 3000, to: 400, q: 1, gain: 0.35, type: 'highpass' });
+        tone({ type: 'sawtooth', from: 90, to: 40, dur: 0.4, gain: 0.25 });
+        return;
+      case 'rope':
+        return hiss({ dur: 0.18, freq: 1200, to: 300, q: 3, gain: 0.2 });
+      case 'beamray':
+        return tone({ type: 'square', from: 900 + (ev.hue % 6) * 120, dur: 0.06, gain: 0.05 });
       case 'raid':
         tone({ type: 'sawtooth', from: 1400, to: 900, dur: 0.2, gain: 0.08 });
         tone({ type: 'sawtooth', from: 1300, to: 800, dur: 0.2, gain: 0.08, delay: 0.25 });

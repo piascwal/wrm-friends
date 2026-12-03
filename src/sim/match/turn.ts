@@ -71,6 +71,8 @@ function stillMoving(m: Match): boolean {
   return w.chars.some((c) => c.alive && charMoving(c));
 }
 
+const SHOW_TIME = 75;
+
 /** Tout s'arrête net : projectiles retirés, potes posés là où ils sont. */
 function freeze(m: Match): void {
   m.world.projs = [];
@@ -105,14 +107,15 @@ export function settleStep(m: Match): void {
   m.settleT++;
   const c = m.current;
   if (c?.state === 'jet') c.state = 'air';
-  if (m.settleT < 30 || stillMoving(m)) {
+  // un petit temps pour voir l'impact et les dégâts avant le tour suivant
+  if (m.settleT < SHOW_TIME || stillMoving(m)) {
     // garde-fou : rien ne bloque une fin de tour plus de 8 s
     if (m.settleT < 60 * 8) return;
     freeze(m);
   }
-  if (m.settleT % 40 !== 0 && m.settleT > 30) return;
+  if (m.settleT % 40 !== 0 && m.settleT > SHOW_TIME) return;
   if (nextDeath(m)) {
-    m.settleT = 31;
+    m.settleT = SHOW_TIME + 1;
     return;
   }
   const camps = campsAlive(m);

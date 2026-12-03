@@ -1,6 +1,6 @@
 /* Le CPU essaie des tirs dans sa tête : il simule la trajectoire de la pile et du bidon pour une
    série d'angles et de puissances, et note chaque point d'explosion (dégâts aux ennemis, aux alliés). */
-import { GRAVITY, type Character } from '../world/types';
+import { GRAVITY, WIND_PUSH, type Character } from '../world/types';
 import { stepBody } from '../world/physics';
 import { MAX_SPEED } from '../weapons/fire';
 import type { World } from '../world/world';
@@ -36,7 +36,7 @@ export function simulate(
       gravity: GRAVITY,
       bounce: grenade ? 0.45 : 0,
       friction: grenade ? 0.12 : 0,
-      wind: grenade ? 0 : w.wind * 0.045,
+      wind: w.wind * WIND_PUSH * (grenade ? 0.6 : 1),
     });
     if (b.y > w.seaY || b.x < -300 || b.x > w.terrain.w + 300) return null;
     if (grenade) {

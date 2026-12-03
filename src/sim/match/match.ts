@@ -139,8 +139,11 @@ export class Match {
       const pet = this.world.projs.find((p) => REMOTE_KINDS.includes(p.kind));
       if (!pet) this.startRetreat();
       else if (inp && has(inp.pressed, BTN.fire)) detonate(this.world, pet);
-      else if (pet.kind === 'goeland')
-        pet.tx = inp ? (has(inp.held, BTN.left) ? -1 : has(inp.held, BTN.right) ? 1 : 0) : 0;
+      else if (inp) {
+        // voiture : gauche, droite, et saut (haut ou bouton de saut)
+        const hop = has(inp.pressed, BTN.up) || has(inp.pressed, BTN.jump) ? 4 : 0;
+        pet.ty = (has(inp.held, BTN.left) ? 1 : 0) | (has(inp.held, BTN.right) ? 2 : 0) | hop;
+      }
       return;
     }
     if (this.phase === 'play' && inp) tryFire(this, c, inp);

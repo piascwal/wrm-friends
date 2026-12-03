@@ -1,66 +1,48 @@
-/* Les outils : téléporteur, planche, marteau-piqueur, chalumeau, parapluie, hélium, caisson de basses
-   et super-plongeon. */
+/* Les outils : trampoline, échangeur, skate, conque des marées, et le départ des outils qui suivent le
+   pote (souffleur, aspirateur). */
 import { bodyCenter } from '../world/explosion';
-import { unstick } from '../world/physics';
 import { CHAR_R, type Character } from '../world/types';
 import type { World } from '../world/world';
-import { aimDir } from './movers';
 
-export const BEAM_HALF = 34;
-const TOOL_TIME = 60 * 3;
+const TRAMPOLINE_REACH = 170;
+export const MAREE_RISE = 30;
 
-export function teleport(w: World, ch: Character, x: number, y: number): boolean {
-  if (y > w.seaY - 10 || !w.terrain.circleFree(x, y, CHAR_R + 2) || w.terrain.solid(x, y - 18)) return false;
-  w.emit({ e: 'teleport', x0: ch.x, y0: ch.y, x1: x, y1: y });
-  ch.x = x;
-  ch.y = y;
-  ch.vx = ch.vy = 0;
-  ch.state = 'air';
+export function placeTrampoline(w: World, ch: Character, x: number, y: number): boolean {
+  if (Math.hypot(x - ch.x, y - ch.y) > TRAMPOLINE_REACH || y > w.seaY - 10) return false;
+  if (!w.terrain.circleFree(x, y, 8)) return false;
+  w.addObject('trampoline', x, y, { r: 7, hp: 1e9 });
+  w.emit({ e: 'sound', name: 'gear' });
   return true;
 }
 
-export function beam(w: World, ch: Character, x: number, y: number): boolean {
-  if (Math.hypot(x - ch.x, y - ch.y) > 170) return false;
-  // la planche ne peut pas enfermer quelqu'un
-  if (w.living().some((c) => Math.hypot(c.x - x, c.y - 8 - y) < BEAM_HALF * 0.6)) return false;
-  w.terrain.fillBeam(x, y, BEAM_HALF, 4, ch.aim * 0.9);
-  w.emit({ e: 'beam', x, y, angle: ch.aim * 0.9 });
-  for (const c of w.chars) unstick(c, w.terrain, CHAR_R, 12);
-  return true;
-}
-
-/** Marteau-piqueur (`foreuse`) ou chalumeau (`torche`) : un outil qui suit le pote pendant 3 s. */
-export function startTool(w: World, ch: Character, kind: 'foreuse' | 'torche'): void {
-  w.addProjectile({ kind, x: ch.x, y: ch.y, fuse: TOOL_TIME, owner: ch.id, r: 2 });
-  w.emit({ e: 'sound', name: 'drill' });
-}
-
-/** Caisson de basses : tout le monde décolle un peu. */
-export function quake(w: World): void {
-  w.emit({ e: 'quake' });
-  for (const c of w.chars) {
-    if (!c.alive || c.state === 'dead') continue;
-    c.rope = null;
+/** Échangeur : le pote le plus proche du point touché prend ta place, et toi la sienne. */
+export function swap(w: World, ch: Character, x: number, y: number): boolean {
+  const t = w
+    .living()
+    .filter((c) => c.id !== ch.id && Math.hypot(c.x - x, c.y - 10 - y) < 26)
+    .sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
+  if (!t) return false;
+  w.emit({ e: 'teleport', x0: ch.x, y0: ch.y, x1: t.x, y1: t.y });
+  w.emit({ e: 'teleport', x0: t.x, y0: t.y, x1: ch.x, y1: ch.y });
+  [ch.x, t.x] = [t.x, ch.x];
+  [ch.y, t.y] = [t.y, ch.y];
+  for (const c of [ch, t]) {
+    c.vx = c.vy = 0;
     c.state = 'air';
-    c.knocked = true;
-    c.vx += w.rng.range(-2.6, 2.6);
-    c.vy = -w.rng.range(2.2, 4.2);
-    c.y -= 1;
+    c.rope = null;
   }
-  for (const o of w.objs) {
-    o.resting = false;
-    o.vx += w.rng.range(-1.5, 1.5);
-    o.vy = -w.rng.range(1, 3);
-  }
+  return true;
 }
 
-/** Super-plongeon : le pote devient le projectile ; il ne survit pas à l'arrivée. */
-export function dive(w: World, ch: Character): void {
-  const d = aimDir(ch);
+/** Souffleur (`souffle`) ou aspirateur (`aspi`) : un outil qui suit le pote pendant 2 s. */
+export function startBlower(w: World, ch: Character, kind: 'souffle' | 'aspi'): void {
   const b = bodyCenter(ch);
-  ch.hp = 0;
-  ch.state = 'dead';
-  ch.still = 99;
-  ch.rope = null;
-  w.addProjectile({ kind: 'plongeon', x: b.x, y: b.y, vx: d.x * 6.5, vy: d.y * 6.5, r: 6, owner: ch.id });
+  w.addProjectile({ kind, x: b.x, y: b.y, angle: ch.aim, fuse: 120, owner: ch.id, r: CHAR_R });
+  w.emit({ e: 'sound', name: kind === 'souffle' ? 'wind' : 'drill' });
+}
+
+export function raiseTide(w: World): void {
+  w.seaY -= MAREE_RISE;
+  w.emit({ e: 'say', text: 'La mer monte !' });
+  w.emit({ e: 'sound', name: 'conch' });
 }

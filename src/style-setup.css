@@ -92,9 +92,10 @@
 
 .row-label {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
+  gap: 6px 8px;
   margin: 8px 0;
   font-size: 16px;
 }
@@ -102,10 +103,13 @@
 .segs {
   display: flex;
   gap: 4px;
+  flex: 1 1 260px;
+  max-width: 360px;
 }
 
 .seg {
-  width: 40px;
+  flex: 1;
+  min-width: 0;
   height: 36px;
   border: 2px solid #1a0f2c;
   border-radius: 8px;

@@ -1,7 +1,7 @@
 /* Les écrans du salon Wi-Fi : celui de l'hôte (il règle tout) et celui d'un invité (il choisit ses
    potes et attend le lancement). */
 import type { Screen } from '../app/screen';
-import { fitMembers } from '../app/setup';
+import { TEAM_SIZES, fitMembers } from '../app/setup';
 import { openCharPicker } from '../ui/char-picker';
 import { h } from '../ui/dom';
 import { rulesPanel, rulesSummary } from '../ui/rules-panel';
@@ -58,7 +58,7 @@ export function hostLobbyView(host: LanHost, quit: () => void, start: () => void
     fitMembers(s);
     changed();
   };
-  const counts = [1, 2, 3, 4].map((n) =>
+  const counts = TEAM_SIZES.map((n) =>
     h(
       `button.seg${n === s.perTeam ? '.sel' : ''}`,
       { onclick: () => ((s.perTeam = n), fitMembers(s), changed()) },

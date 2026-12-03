@@ -63,7 +63,7 @@ const HELP: [string, string][] = [
   ],
   [
     'Armes',
-    'Bouton ARMES. Certaines demandent de toucher la carte pour choisir la cible (pigeon, goélands, vache, téléporteur, planche). Les armes rares arrivent après quelques manches ou dans les caisses.',
+    'Bouton ARMES. Certaines demandent de toucher la carte pour choisir la cible (nuage d’orage, enclume, trou noir, trampoline, échangeur). Les armes rares arrivent après quelques manches ou dans les caisses.',
   ],
   [
     'Clavier',
@@ -71,7 +71,7 @@ const HELP: [string, string][] = [
   ],
   [
     'Le tour',
-    'Après un tir, il te reste 3 secondes pour te mettre à l’abri. Si tu es blessé pendant ton tour, il s’arrête. Le vent dévie les piles et les œufs des goélands.',
+    'Après un tir, il te reste 3 secondes pour te mettre à l’abri. Si tu es blessé pendant ton tour, il s’arrête. Le vent dévie tout ce qui vole : beaucoup les objets légers (frisbee, bulle), peu les lourds (pétanque).',
   ],
   [
     'Grappin',

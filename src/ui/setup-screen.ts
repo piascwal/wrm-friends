@@ -1,7 +1,7 @@
 /* Les réglages d'une partie sur cet appareil : équipes (2 à 4, humain ou CPU, camps pour jouer en
    alliance), potes par équipe, règles. */
 import type { Screen } from '../app/screen';
-import { fitMembers, saveSetup, type Setup } from '../app/setup';
+import { TEAM_SIZES, fitMembers, saveSetup, type Setup } from '../app/setup';
 import { openCharPicker } from './char-picker';
 import { h } from './dom';
 import { rulesPanel } from './rules-panel';
@@ -40,7 +40,7 @@ export function setupScreen(s: Setup, play: () => void, back: () => void): Scree
             : null,
       }),
     );
-    const counts = [1, 2, 3, 4].map((n) =>
+    const counts = TEAM_SIZES.map((n) =>
       h(
         `button.seg${n === s.perTeam ? '.sel' : ''}`,
         {

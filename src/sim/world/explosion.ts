@@ -5,7 +5,7 @@ import { CHAR_R, type Character } from './types';
 import type { World } from './world';
 
 /** projectiles posés que le souffle déplace */
-const PUSHED = ['bidon', 'cd', 'baril', 'or', 'ananas', 'tranche', 'taupe'];
+const PUSHED = ['bidon', 'baril', 'petanque', 'disco'];
 
 export interface BoomOpts {
   carve?: boolean;

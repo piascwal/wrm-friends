@@ -8,7 +8,7 @@ import type { CharState, ObjectKind } from '../sim/world/types';
 const PHASES: Phase[] = ['intro', 'play', 'remote', 'retreat', 'settle', 'over'];
 const STATES: CharState[] = ['stand', 'air', 'rope', 'jet', 'dead'];
 const PROJ: readonly string[] = PROJ_KINDS;
-const OBJ: ObjectKind[] = ['baril', 'mine', 'caisse', 'soin'];
+const OBJ: ObjectKind[] = ['baril', 'mine', 'caisse', 'soin', 'trampoline'];
 const ACTS = ['', 'punch_heavy', 'uppercut', 'punch_light', 'crouch'];
 const MAX = 4096;
 
@@ -112,7 +112,7 @@ function writeChars(w: Writer, m: Match): void {
         (c.knocked ? 4 : 0) |
         (c.facing > 0 ? 8 : 0) |
         (c.rope ? 16 : 0) |
-        (c.gear === 'parapluie' ? 32 : c.gear === 'helium' ? 64 : 0),
+        (c.gear === 'skate' ? 32 : 0),
     );
     w.i8(c.aim * 80);
     w.u8((Math.floor(c.walkPhase / 5) % 2) | (Math.min(c.flip, 127) << 1));
@@ -153,7 +153,7 @@ function readChars(r: Reader, m: Match): void {
     c.knocked = (f & 4) !== 0;
     c.facing = f & 8 ? 1 : -1;
     c.rope = f & 16 ? { ax, ay, len: 0 } : null;
-    c.gear = f & 32 ? 'parapluie' : f & 64 ? 'helium' : '';
+    c.gear = f & 32 ? 'skate' : '';
   }
 }
 

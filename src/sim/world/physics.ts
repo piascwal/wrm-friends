@@ -62,6 +62,11 @@ export function stepBody(b: Body, t: Terrain, o: StepOpts): Contact {
   return contact;
 }
 
+/** Poussée du vent sur un corps : seulement s'il est en l'air (un objet posé ne glisse pas). */
+export function airWind(b: Body, t: Terrain, r: number, push: number): number {
+  return t.circleFree(b.x, b.y + 1.5, r) ? push : 0;
+}
+
 /** Un corps posé : y a-t-il du sol juste sous lui ? */
 export function supported(b: Body, t: Terrain, r: number): boolean {
   return !t.circleFree(b.x, b.y + 1.5, r);

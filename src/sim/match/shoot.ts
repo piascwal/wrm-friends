@@ -42,11 +42,11 @@ export function release(m: Match, c: Character): boolean {
   m.shotsLeft--;
   m.locked = def.shots > 1;
   if (m.shotsLeft > 0) return true;
-  if (def.id === 'castor' || def.id === 'goeland') {
+  if (def.id === 'voiture') {
     m.phase = 'remote';
     return true;
   }
-  if (def.id === 'teleport' || def.id === 'planche') m.endTurnNow();
+  if (def.id === 'echange') m.endTurnNow();
   else m.startRetreat();
   return true;
 }

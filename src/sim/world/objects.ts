@@ -58,6 +58,21 @@ function mineWatch(o: WorldObject, w: World): void {
   if (o.timer-- <= 0) blowUp(o, w);
 }
 
+/** Trampoline : un pote qui arrive dessus repart très haut. */
+function bounceOn(o: WorldObject, w: World): void {
+  for (const c of w.chars) {
+    if (!c.alive || c.state === 'dead' || c.state === 'rope' || c.state === 'jet') continue;
+    const onTop = Math.abs(c.x - o.x) < 13 && c.y > o.y - 16 && c.y < o.y + 2;
+    if (!onTop || c.vy < 0 || (c.state === 'stand' && c.moved > 2)) continue;
+    c.state = 'air';
+    c.knocked = false;
+    c.vy = -8.2;
+    c.vx *= 1.2;
+    c.y = o.y - 14;
+    w.emit({ e: 'bounce', x: o.x, y: o.y - 6, v: 6 });
+  }
+}
+
 function tryPickup(o: WorldObject, w: World, onPickup: (c: Character, o: WorldObject) => void): void {
   for (const c of w.chars) {
     if (!c.alive || c.state === 'dead') continue;
@@ -78,7 +93,8 @@ export function updateObjects(w: World, onPickup: (c: Character, o: WorldObject)
       w.emit({ e: 'splash', x: o.x, y: w.seaY, big: false });
       continue;
     }
-    if (o.kind === 'mine') mineWatch(o, w);
+    if (o.kind === 'trampoline') bounceOn(o, w);
+    else if (o.kind === 'mine') mineWatch(o, w);
     else if (o.kind === 'baril' && o.hp <= 0) {
       // petit délai : les barils voisins sautent en chaîne, pas tous dans la même image
       if (!o.triggered) {

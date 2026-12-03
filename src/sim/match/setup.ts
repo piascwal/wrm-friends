@@ -68,9 +68,14 @@ export function buildLevel(cfg: MatchConfig): Level {
   // l'ordre des places est mélangé : les équipes ne sont pas regroupées
   rng.shuffle(spawns);
   let k = 0;
+  // un même pote peut revenir plusieurs fois : LOLO, LOLO 2, LOLO 3…
+  const seen = new Map<string, number>();
   cfg.teams.forEach((team, ti) => {
     for (const charId of team.members) {
-      const ch = newCharacter(world.id(), ti, charId, charId.toUpperCase(), cfg.rules.hp);
+      const n = (seen.get(charId) ?? 0) + 1;
+      seen.set(charId, n);
+      const name = n > 1 ? `${charId.toUpperCase()} ${n}` : charId.toUpperCase();
+      const ch = newCharacter(world.id(), ti, charId, name, cfg.rules.hp);
       const s = spawns[k++] ?? { x: 100 + k * 60, y: 50 };
       ch.x = s.x;
       ch.y = s.y - CHAR_R - 1;

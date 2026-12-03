@@ -56,7 +56,7 @@ export function drawChars(g: CanvasRenderingContext2D, m: Match, a: MatchAssets)
   for (const c of m.world.chars) {
     if (!c.alive) continue;
     if (c.state === 'dead') {
-      if (!m.world.projs.some((p) => p.kind === 'plongeon' && p.owner === c.id)) gravestone(g, c);
+      gravestone(g, c);
       continue;
     }
     if (c.gear) gear(g, c);
@@ -72,13 +72,9 @@ export function drawChars(g: CanvasRenderingContext2D, m: Match, a: MatchAssets)
   }
 }
 
-/** Parapluie ouvert pendant la chute, ballon d'hélium tout le tour. */
+/** Planche à roulettes sous les pieds. */
 function gear(g: CanvasRenderingContext2D, c: Character): void {
-  if (c.gear === 'helium') {
-    drawWeaponArt(g, 'ballon-helium', c.x - c.facing * 6, c.y - 36, 16);
-    return;
-  }
-  if (c.state === 'air' && c.vy > 0.3 && !c.knocked) drawWeaponArt(g, 'parapluie', c.x, c.y - 30, 28);
+  if (c.gear === 'skate') drawWeaponArt(g, 'skate', c.x, c.y + CHAR_R - 1, 16);
 }
 
 function jetFlame(g: CanvasRenderingContext2D, c: Character, f: number): void {
@@ -122,7 +118,11 @@ export function drawRopes(g: CanvasRenderingContext2D, m: Match): void {
 }
 
 function drawObject(g: CanvasRenderingContext2D, o: WorldObject, a: MatchAssets, f: number): void {
-  if (o.kind === 'baril') {
+  if (o.kind === 'trampoline') {
+    const img = propImg(a, 'trampoline-bois');
+    if (img) drawCentered(g, img, o.x, o.y - 1, 26);
+    else drawWeaponArt(g, 'trampoline', o.x, o.y - 1, 24);
+  } else if (o.kind === 'baril') {
     const img = propImg(a, 'baril');
     if (img) drawCentered(g, img, o.x, o.y - 2, 18);
   } else if (o.kind === 'mine') {
