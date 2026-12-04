@@ -1,7 +1,8 @@
-/* Les écrans simples : titre, menu principal, comment jouer. */
+/* Les écrans simples : titre, menu principal, paramètres, comment jouer. */
 import { characterInfo, poseUrl } from '../assets/loader';
 import type { Screen } from '../app/screen';
 import { h } from './dom';
+import { padToggle, soundToggle } from './pause-menu';
 
 export function titleScreen(start: () => void): Screen {
   const heroes = h('div.title-heroes');
@@ -27,7 +28,7 @@ export interface MenuActions {
   local: () => void;
   lan: () => void;
   help: () => void;
-  fullscreen: () => void;
+  settings: () => void;
 }
 
 export function menuScreen(a: MenuActions, installHint: string | null): Screen {
@@ -41,11 +42,34 @@ export function menuScreen(a: MenuActions, installHint: string | null): Screen {
       h('button.btn.btn-big', { onclick: a.local }, 'Partie sur cet appareil'),
       h('button.btn.btn-big', { onclick: a.lan }, 'Jouer en Wi-Fi'),
       h('button.btn.btn-alt', { onclick: a.help }, 'Comment jouer'),
-      h('button.btn.btn-alt', { onclick: a.fullscreen }, 'Plein écran'),
+      h('button.btn.btn-alt', { onclick: a.settings }, 'Paramètres'),
     ),
     installHint ? h('p.hint', {}, installHint) : null,
   );
   return { el };
+}
+
+/** Paramètres : son, boutons à l'écran (à masquer au clavier ou à la manette), plein écran. */
+export function settingsScreen(fullscreen: () => void, back: () => void): Screen {
+  const el = h(
+    'div.screen.help-screen',
+    {},
+    h(
+      'div.screen-head',
+      {},
+      h('button.back', { onclick: back, 'aria-label': 'Retour' }, '◀'),
+      h('h1', {}, 'Paramètres'),
+    ),
+    h(
+      'div.menu-list',
+      {},
+      soundToggle(),
+      padToggle(),
+      h('p.hint', {}, 'Au clavier ou à la manette, tu peux masquer les boutons de jeu à l’écran.'),
+      h('button.btn.btn-alt', { onclick: fullscreen }, 'Plein écran'),
+    ),
+  );
+  return { el, back };
 }
 
 const HELP: [string, string][] = [
@@ -59,7 +83,7 @@ const HELP: [string, string][] = [
   ],
   [
     'Caméra',
-    'Glisse un doigt sur le décor pour regarder ailleurs, pince pour zoomer. Double touche : retour sur le pote qui joue. Sur ordinateur : glisser à la souris et molette.',
+    'La caméra suit de près le pote qui joue. Glisse un doigt sur le décor pour regarder ailleurs, pince pour dézoomer. Double touche : retour sur le pote qui joue, zoom d’origine. Sur ordinateur : glisser à la souris et molette.',
   ],
   [
     'Armes',
@@ -67,7 +91,11 @@ const HELP: [string, string][] = [
   ],
   [
     'Clavier',
-    'Flèches : marcher et viser. Entrée : sauter. Retour arrière : salto. Espace : tirer. 1 à 5 : minuterie. A ou Tab : armes. Échap : pause.',
+    'Flèches : marcher et viser. Entrée : sauter. Retour arrière : salto. Espace : tirer. 1 à 5 : minuterie. A ou Tab : armes. Échap : pause. Les boutons à l’écran se masquent dans Paramètres.',
+  ],
+  [
+    'Manette',
+    'Croix ou stick : marcher et viser. A : sauter. B : salto. X ou gâchette droite : tirer (maintenir pour charger). Y : armes. Start : pause.',
   ],
   [
     'Le tour',

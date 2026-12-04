@@ -4,7 +4,7 @@ import { loadMatchAssets } from '../assets/match-assets';
 import { LanFlow } from '../net/lan-flow';
 import type { MatchConfig } from '../sim/match/config';
 import { h } from '../ui/dom';
-import { helpScreen, menuScreen, titleScreen } from '../ui/screens';
+import { helpScreen, menuScreen, settingsScreen, titleScreen } from '../ui/screens';
 import { setupScreen } from '../ui/setup-screen';
 import { GameScreen, type NetHooks } from './game-screen';
 import { enterFullscreen, isStandalone, isTouch, toggleFullscreen } from './pwa';
@@ -61,7 +61,13 @@ export class App {
           local: () => this.setupLocal(),
           lan: () => this.lan.home(),
           help: () => this.show(helpScreen(() => this.menu())),
-          fullscreen: () => void toggleFullscreen(),
+          settings: () =>
+            this.show(
+              settingsScreen(
+                () => void toggleFullscreen(),
+                () => this.menu(),
+              ),
+            ),
         },
         hint,
       ),

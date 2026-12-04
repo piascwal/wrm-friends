@@ -6,6 +6,26 @@ export const isStandalone = (): boolean =>
 
 export const isTouch = (): boolean => matchMedia('(pointer: coarse)').matches;
 
+/** Boutons de jeu à l'écran : affichés par défaut, masquables pour jouer au clavier ou à la manette. */
+export type PadMode = 'on' | 'off';
+const PAD_KEY = 'boum-friends:pad';
+
+export function padMode(): PadMode {
+  try {
+    return localStorage.getItem(PAD_KEY) === 'off' ? 'off' : 'on';
+  } catch {
+    return 'on';
+  }
+}
+
+export function setPadMode(m: PadMode): void {
+  try {
+    localStorage.setItem(PAD_KEY, m);
+  } catch {
+    /* stockage indisponible : le choix vaut pour cette session */
+  }
+}
+
 type FsElement = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> };
 type FsDocument = Document & {
   webkitFullscreenElement?: Element;

@@ -4,6 +4,7 @@
 import type { MatchAssets } from '../assets/match-assets';
 import { sfx } from '../audio/sfx';
 import { Gestures } from '../input/gestures';
+import { GamepadInput } from '../input/gamepad';
 import { Keyboard } from '../input/keyboard';
 import { TouchPad } from '../input/touch-pad';
 import { Renderer } from '../render/renderer';
@@ -17,7 +18,7 @@ import { h } from '../ui/dom';
 import { pauseMenu } from '../ui/pause-menu';
 import { resultsPanel } from '../ui/results';
 import { weaponMenu } from '../ui/weapon-menu';
-import { isTouch } from './pwa';
+import { padMode } from './pwa';
 import type { Screen } from './screen';
 
 const STEP = 1000 / 60;
@@ -50,6 +51,7 @@ export class GameScreen implements Screen {
   private readonly renderer: Renderer;
   private readonly pad = new TouchPad();
   private readonly keys: Keyboard;
+  private readonly gamepad: GamepadInput;
   private readonly gestures: Gestures;
   private brain: Brain | null = null;
   private turn = -1;
@@ -79,15 +81,19 @@ export class GameScreen implements Screen {
       h('button.gb-btn', { onclick: () => this.openPause(), 'aria-label': 'Pause' }, 'II'),
     );
     this.el = h('div.screen.game-screen', {}, this.bar, this.pad.el);
-    this.el.classList.toggle('touch', isTouch());
+    this.updatePad();
     this.keys = new Keyboard({
       weapons: () => (this.modal ? this.closeModal() : this.openWeapons()),
       pause: () => (this.modal ? this.closeModal() : this.openPause()),
       fuse: (s) => this.localOrder({ t: 'fuse', s }),
     });
+    this.gamepad = new GamepadInput({
+      weapons: () => (this.modal ? this.closeModal() : this.openWeapons()),
+      pause: () => (this.modal ? this.closeModal() : this.openPause()),
+    });
     this.gestures = new Gestures(canvas, () => this.renderer.cam, {
       tap: (x, y) => this.tap(x, y),
-      recenter: () => this.renderer.cam.release(),
+      recenter: () => this.renderer.cam.resetZoom(),
     });
     addEventListener('resize', this.onResize);
     this.renderer.events(this.match.world.events);
@@ -95,6 +101,11 @@ export class GameScreen implements Screen {
   }
 
   private readonly onResize = () => this.renderer.resize();
+
+  /** Affiche ou cache les boutons de jeu à l'écran. */
+  private updatePad(): void {
+    this.el.classList.toggle('touch', padMode() === 'on');
+  }
 
   /** Le tour se joue-t-il sur cet appareil, par un humain ? */
   private get localTurn(): boolean {
@@ -131,8 +142,13 @@ export class GameScreen implements Screen {
     if (t.owner !== 0) return this.net.remote?.(t.owner) ?? { buttons: 0, orders: [] };
     const orders = this.orders;
     this.orders = [];
-    const buttons = this.modal ? 0 : this.keys.buttons | this.pad.buttons;
+    const buttons = this.modal ? 0 : this.held;
     return { buttons, orders };
+  }
+
+  /** Boutons tenus sur cet appareil : clavier, manette et boutons à l'écran. */
+  private get held(): Buttons {
+    return this.keys.buttons | this.gamepad.buttons | this.pad.buttons;
   }
 
   private stepOnce(): void {
@@ -152,7 +168,7 @@ export class GameScreen implements Screen {
     const evs = g.sync(this.match);
     this.renderer.events(evs);
     for (const ev of evs) sfx.event(ev);
-    g.send(this.localTurn && !this.modal ? this.keys.buttons | this.pad.buttons : 0);
+    g.send(this.localTurn && !this.modal ? this.held : 0);
     if (this.match.turns !== this.turn) this.newTurn();
     return 1;
   }
@@ -160,6 +176,7 @@ export class GameScreen implements Screen {
   frame(now: number): void {
     const dt = this.last ? Math.min(100, now - this.last) : STEP;
     this.last = now;
+    this.gamepad.poll();
     let steps = 0;
     if (this.guest) steps = this.guestFrame();
     else if (!this.paused) {
@@ -204,7 +221,13 @@ export class GameScreen implements Screen {
   private openPause(): void {
     // en réseau, la partie continue pendant la pause (les autres jouent)
     this.paused = !this.net.after && !this.guest;
-    this.setModal(pauseMenu({ resume: () => this.closeModal(), quit: () => this.quit() }));
+    this.setModal(
+      pauseMenu({
+        resume: () => this.closeModal(),
+        quit: () => this.quit(),
+        padChanged: () => this.updatePad(),
+      }),
+    );
   }
 
   private setModal(el: HTMLElement): void {

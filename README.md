@@ -19,16 +19,20 @@ ensuite hors ligne et en plein écran).
 
 Commandes :
 
-| Action                              | Tactile                                    | Clavier                 |
-| ----------------------------------- | ------------------------------------------ | ----------------------- |
-| Marcher                             | flèches gauche/droite                      | flèches ou Q/D          |
-| Viser                               | flèches haut/bas                           | flèches ou Z/S          |
-| Sauter / salto arrière              | boutons de saut                            | Entrée / Retour arrière |
-| Tirer (maintenir pour la puissance) | FEU                                        | Espace                  |
-| Minuterie des grenades              | menu des armes                             | 1 à 5                   |
-| Armes                               | bouton d'armes                             | A ou Tab                |
-| Caméra                              | glisser, pincer, double-tap pour recentrer | molette, glisser        |
-| Pause                               | bouton pause                               | Échap ou P              |
+| Action                              | Tactile                                    | Clavier                 | Manette              |
+| ----------------------------------- | ------------------------------------------ | ----------------------- | -------------------- |
+| Marcher                             | flèches gauche/droite                      | flèches ou Q/D          | croix ou stick       |
+| Viser                               | flèches haut/bas                           | flèches ou Z/S          | croix ou stick       |
+| Sauter / salto arrière              | boutons de saut                            | Entrée / Retour arrière | A / B                |
+| Tirer (maintenir pour la puissance) | FEU                                        | Espace                  | X ou gâchette droite |
+| Minuterie des grenades              | menu des armes                             | 1 à 5                   | menu des armes       |
+| Armes                               | bouton d'armes                             | A ou Tab                | Y                    |
+| Caméra                              | glisser, pincer, double-tap pour recentrer | molette, glisser        | -                    |
+| Pause                               | bouton pause                               | Échap ou P              | Start                |
+
+Les boutons à l'écran sont affichés partout par défaut (écrans de voiture compris) ; au clavier ou à la
+manette, on peut les masquer dans Paramètres ou dans la pause. La caméra suit le pote actif de près ; on
+dézoome au choix, et le double-tap revient au zoom d'origine.
 
 Les armes à cible (raid de goélands, téléporteur…) se visent en touchant le décor.
 

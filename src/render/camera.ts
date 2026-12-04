@@ -24,12 +24,20 @@ export class Camera {
     return Math.min(this.vw / (this.worldW + 120), this.vh / (this.worldH + 160));
   }
 
-  /** Zoom de jeu habituel : on voit environ 650 pixels de terrain en largeur (moins en portrait). */
+  /** Zoom de jeu habituel, assez près du pote qui joue : environ 380 pixels de terrain en largeur (260 en
+      portrait). Le joueur peut ensuite dézoomer, et son choix reste. */
   get playZoom(): number {
     return Math.max(
       this.minZoom,
-      Math.min(MAX_ZOOM, Math.min(this.vw / (this.vw < this.vh ? 420 : 600), this.vh / 320)),
+      Math.min(MAX_ZOOM, Math.min(this.vw / (this.vw < this.vh ? 260 : 380), this.vh / 210)),
     );
+  }
+
+  /** Revient au zoom de jeu (double touche, recentrer). */
+  resetZoom(): void {
+    this.zoom = this.playZoom;
+    this.release();
+    this.clamp();
   }
 
   resize(vw: number, vh: number): void {
