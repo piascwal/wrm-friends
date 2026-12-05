@@ -30,6 +30,7 @@ const CHOICES: Choice<unknown>[] = [
   C({
     label: 'Carte',
     values: [
+      { v: 'auto' as const, t: 'Selon les joueurs' },
       { v: 'S' as const, t: 'Petite' },
       { v: 'M' as const, t: 'Moyenne' },
       { v: 'L' as const, t: 'Grande' },
@@ -110,6 +111,13 @@ export function rulesPanel(rules: Rules, changed: () => void, readOnly = false):
   return h('div.rules', {}, ...rows);
 }
 
+const SIZE_NAMES: Record<Rules['size'], string> = {
+  auto: 'selon les joueurs',
+  S: 'petite',
+  M: 'moyenne',
+  L: 'grande',
+};
+
 export function rulesSummary(r: Rules): string {
-  return `${r.hp} PV · ${r.turnTime} s · carte ${r.size === 'S' ? 'petite' : r.size === 'M' ? 'moyenne' : 'grande'}`;
+  return `${r.hp} PV · ${r.turnTime} s · carte ${SIZE_NAMES[r.size]}`;
 }

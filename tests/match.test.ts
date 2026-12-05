@@ -7,7 +7,7 @@ describe('partie entre CPU', () => {
     it(`se termine sur la forme ${id}`, () => {
       const cfg = config(100 + id.length, cpuTeams(2, 2, 5), {
         layout: id,
-        size: 'S',
+        size: 'auto',
         suddenDeath: 6,
         turnTime: 30,
       });

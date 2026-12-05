@@ -1,7 +1,7 @@
 /* Mise en place d'un niveau : terrain, personnages répartis sur la carte, barils et mines, objets de
    décor (leur incrustation dans le sol est faite par le rendu, qui a les images). */
 import { Rng } from '../core/rng';
-import { MAP_SIZES, WATER_DEPTH, generateTerrain } from '../terrain/generate';
+import { MAP_SIZES, WATER_DEPTH, autoMapSize, generateTerrain } from '../terrain/generate';
 import { pickSpread, surfaceSpots, type Spot } from '../terrain/spots';
 import { themeById, type DecorKind } from '../terrain/themes';
 import { newCharacter } from '../world/character';
@@ -57,13 +57,13 @@ function placeDecor(rng: Rng, spots: Spot[], taken: Spot[], theme: MatchConfig['
 }
 
 export function buildLevel(cfg: MatchConfig): Level {
-  const size = MAP_SIZES[cfg.rules.size];
+  const total = cfg.teams.reduce((s, t) => s + t.members.length, 0);
+  const size = cfg.rules.size === 'auto' ? autoMapSize(total) : MAP_SIZES[cfg.rules.size];
   const terrain = generateTerrain({ seed: cfg.seed, layout: cfg.layout, size });
   const seaY = size.h - WATER_DEPTH;
   const world = new World(terrain, seaY, cfg.seed);
   const rng = new Rng(cfg.seed ^ 0xabcdef);
   const spots = surfaceSpots(terrain, seaY);
-  const total = cfg.teams.reduce((s, t) => s + t.members.length, 0);
   const spawns = pickSpread(spots, total, rng, Math.min(220, size.w / (total + 1)));
   // l'ordre des places est mélangé : les équipes ne sont pas regroupées
   rng.shuffle(spawns);

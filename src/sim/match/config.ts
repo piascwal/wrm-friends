@@ -17,7 +17,7 @@ export interface TeamConfig {
   owner: number;
 }
 
-export type MapSizeId = 'S' | 'M' | 'L';
+export type MapSizeId = 'auto' | 'S' | 'M' | 'L';
 
 export interface Rules {
   hp: number;
@@ -40,7 +40,7 @@ export const DEFAULT_RULES: Rules = {
   wind: true,
   crates: true,
   suddenDeath: 12,
-  size: 'M',
+  size: 'auto',
   theme: 'random',
   layout: 'random',
   objects: 1,

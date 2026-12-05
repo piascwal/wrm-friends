@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { MAP_SIZES, WATER_DEPTH, generateTerrain } from '../src/sim/terrain/generate';
+import { MAP_SIZES, WATER_DEPTH, autoMapSize, generateTerrain } from '../src/sim/terrain/generate';
 import { LAYOUTS } from '../src/sim/terrain/layouts';
 import { surfaceSpots } from '../src/sim/terrain/spots';
 
@@ -17,6 +17,17 @@ describe('terrain', () => {
       }
     });
   }
+
+  it('carte « selon les joueurs » : plus petite à peu, plus grande à beaucoup, places suffisantes', () => {
+    expect(autoMapSize(6).w).toBeLessThan(MAP_SIZES.S.w);
+    expect(autoMapSize(32).w).toBe(MAP_SIZES.L.w);
+    for (const n of [2, 6, 12, 32])
+      for (const { id } of LAYOUTS) {
+        const size = autoMapSize(n);
+        const t = generateTerrain({ seed: n, layout: id, size });
+        expect(surfaceSpots(t, size.h - WATER_DEPTH).length).toBeGreaterThan(n * 4);
+      }
+  });
 
   it('même graine, même terrain', () => {
     const a = generateTerrain({ seed: 7, layout: 'iles', size: MAP_SIZES.S });

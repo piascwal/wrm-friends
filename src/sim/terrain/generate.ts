@@ -17,6 +17,13 @@ export const MAP_SIZES: Record<'S' | 'M' | 'L', MapSize> = {
   L: { w: 2800, h: 1250 },
 };
 
+/** Carte « auto » : la largeur suit le nombre de potes, pour ne pas passer la partie à se
+    rejoindre quand on est peu nombreux. 6 potes : ~1500 px ; 12 : ~1900 ; 24 et plus : 2800. */
+export function autoMapSize(characters: number): MapSize {
+  const w = Math.round(Math.min(2800, Math.max(1300, 1100 + 70 * characters)) / 10) * 10;
+  return { w, h: Math.round((400 + 0.3 * w) / 10) * 10 };
+}
+
 /** Hauteur de l'eau au départ (distance au bas de la carte). */
 export const WATER_DEPTH = 46;
 

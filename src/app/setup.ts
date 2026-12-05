@@ -20,9 +20,12 @@ export interface Setup {
   teams: TeamSetup[];
   perTeam: number;
   rules: Rules;
+  /** version des réglages enregistrés (2 : carte « selon les joueurs » par défaut) */
+  v?: number;
 }
 
 const KEY = 'boum-friends:setup';
+const SETUP_VERSION = 2;
 
 export const ALL_CHARS = [
   'elo',
@@ -49,6 +52,7 @@ export function defaultSetup(): Setup {
     ],
     perTeam: 3,
     rules: { ...DEFAULT_RULES },
+    v: SETUP_VERSION,
   };
 }
 
@@ -57,8 +61,12 @@ export function loadSetup(): Setup {
     const raw = localStorage.getItem(KEY);
     if (raw) {
       const s = JSON.parse(raw) as Setup;
-      if (Array.isArray(s.teams) && s.teams.length >= 2 && s.rules)
-        return { ...s, rules: { ...DEFAULT_RULES, ...s.rules } };
+      if (Array.isArray(s.teams) && s.teams.length >= 2 && s.rules) {
+        const rules = { ...DEFAULT_RULES, ...s.rules };
+        // anciens réglages : la taille de carte passe à « selon les joueurs », la nouvelle valeur par défaut
+        if (s.v !== SETUP_VERSION) rules.size = DEFAULT_RULES.size;
+        return { ...s, rules, v: SETUP_VERSION };
+      }
     }
   } catch {
     /* réglages illisibles : on repart des réglages par défaut */
