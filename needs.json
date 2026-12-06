@@ -31,7 +31,6 @@
     "caisson",
     "caisse",
     "vache",
-    "van-reacteur",
     "sapin",
     "arbre",
     "palmier",
@@ -83,13 +82,13 @@
     "arme-enclume",
     "arme-voiture-telecommandee",
     "arme-aimant",
-    "arme-souffleur",
     "arme-skate",
-    "arme-aspirateur",
-    "arme-echangeur",
-    "arme-conque",
     "arme-trou-noir",
-    "trampoline-bois"
+    "trampoline-bois",
+    "arme-jetpack",
+    "arme-chalumeau",
+    "arme-grenade-supporters",
+    "teleporteur"
   ],
-  "npcs": ["caribou", "goeland"]
+  "npcs": ["caribou", "goeland", "drone"]
 }

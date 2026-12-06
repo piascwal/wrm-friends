@@ -1,6 +1,6 @@
 /* Les armes qui font mal à distance : tirs, lancers, coups venus du ciel. Les bases du genre (fusée,
    grenade, tir droit) côtoient des inventions maison. */
-import { W, prop, wanted, type WeaponDef } from './weapon-def';
+import { W, npc, prop, wanted, type WeaponDef } from './weapon-def';
 
 export const SHOTS: WeaponDef[] = [
   W(
@@ -94,6 +94,14 @@ export const THROWS: WeaponDef[] = [
     { ammo: 1, delay: 2, charge: true, crate: 2 },
     'Une fois posée, elle tourne et lance des rayons dans tous les sens pendant 4 s.',
   ),
+  W(
+    'supporters',
+    'Grenade des supporters',
+    wanted('grenade-supporters'),
+    'lancer',
+    { ammo: 1, delay: 3, charge: true, crate: 1 },
+    'Rebondit lourdement, le stade chante, puis énorme explosion au bout de 4 s.',
+  ),
 ];
 
 export const SKY: WeaponDef[] = [
@@ -120,5 +128,13 @@ export const SKY: WeaponDef[] = [
     'aerien',
     { ammo: 1, delay: 3, aim: false, target: true, crate: 2 },
     'Tombe tout droit sur la cible, traverse le sol et assomme le premier pote dessous.',
+  ),
+  W(
+    'drone',
+    'Drone disco',
+    npc('drone'),
+    'aerien',
+    { ammo: 1, delay: 2, crate: 2 },
+    'Part dans la direction visée, puis tu le pilotes avec les flèches. Explose au contact, ou sur FEU.',
   ),
 ];

@@ -1,4 +1,4 @@
-/* Les outils de déplacement : le grappin (balancier au bout d'une corde) et le réacteur dorsal. */
+/* Les outils de déplacement : le grappin (balancier au bout d'une corde) et le jetpack. */
 import { BTN, has } from '../core/controls';
 import type { CharInput } from '../world/character';
 import { stepBody } from '../world/physics';
@@ -6,7 +6,7 @@ import { CHAR_R, GRAVITY, type Character } from '../world/types';
 import type { World } from '../world/world';
 
 export const ROPE_MAX = 320;
-export const JET_FUEL = 60 * 6;
+export const JET_FUEL = 60 * 8;
 
 /** Direction de visée d'un personnage (vecteur unitaire). */
 export const aimDir = (ch: Character): { x: number; y: number } => ({

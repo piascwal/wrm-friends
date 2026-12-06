@@ -5,7 +5,7 @@ import { charsInCircle, explode } from '../world/explosion';
 import { airWind, stepBody } from '../world/physics';
 import { GRAVITY, WIND_PUSH, type Projectile } from '../world/types';
 import type { World } from '../world/world';
-import { updateBlackHole, updateBlower, updateMagnet, updateSpeaker } from './fields';
+import { updateBlackHole, updateMagnet, updateSpeaker } from './fields';
 import { updateAnvil, updateBalloon, updateSandbag, updateStorm } from './sky';
 import {
   updateBoomerang,
@@ -15,6 +15,7 @@ import {
   updateGum,
   updateRocket,
 } from './throwables';
+import { updateDrone, updateTorch } from './travel';
 import { updateCar, updateCaribou } from './walkers';
 
 function touchesChar(w: World, p: Projectile): boolean {
@@ -118,9 +119,14 @@ function updateOther(w: World, p: Projectile): void {
       return updateMagnet(w, p);
     case 'enceinte':
       return updateSpeaker(w, p);
-    case 'souffle':
-    case 'aspi':
-      return updateBlower(w, p);
+    case 'chalumeau':
+      return updateTorch(w, p);
+    case 'drone':
+      return updateDrone(w, p);
+    case 'supporters':
+      // le chant des supporters annonce l'explosion
+      if (p.fuse === 70) w.emit({ e: 'say', text: 'Allez, allez, allez !' });
+      return timed(w, p, 110, 85, 0.25, 0.35);
     case 'trounoir':
       return updateBlackHole(w, p);
   }

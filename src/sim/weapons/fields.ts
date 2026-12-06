@@ -1,5 +1,4 @@
-/* Les forces qui agissent autour d'un point pendant quelques secondes : aimant, enceinte, souffleur,
-   aspirateur à terre et trou noir. */
+/* Les forces qui agissent autour d'un point pendant quelques secondes : aimant, enceinte et trou noir. */
 import { hurt } from '../world/character';
 import { bodyCenter, explode } from '../world/explosion';
 import { stepBody } from '../world/physics';
@@ -67,37 +66,6 @@ export function updateSpeaker(w: World, p: Projectile): void {
       shove(c, dx, dy - 20, 6.5 * k + 1);
     }
     if (++p.bounces >= 3) p.done = true;
-  }
-}
-
-/** Souffleur et aspirateur : suivent leur pote ; `angle` = direction de visée au départ. */
-export function updateBlower(w: World, p: Projectile): void {
-  const ch = w.charById(p.owner);
-  if (!ch || !ch.alive || ch.state === 'dead' || --p.fuse <= 0) {
-    p.done = true;
-    return;
-  }
-  ch.act = 'punch_light';
-  ch.actT = 4;
-  const b = bodyCenter(ch);
-  const dx = Math.cos(p.angle) * ch.facing;
-  const dy = Math.sin(p.angle);
-  p.x = b.x + dx * 12;
-  p.y = b.y + dy * 12;
-  const reach = p.kind === 'souffle' ? 130 : 80;
-  for (const { c, dx: ox, dy: oy } of around(w, b.x, b.y, reach)) {
-    if (c.id === ch.id) continue;
-    const along = ox * dx + oy * dy;
-    const side = Math.abs(-ox * dy + oy * dx);
-    if (along <= 0 || side > 14 + along * 0.4) continue;
-    if (p.kind === 'souffle') shove(c, dx, dy - 0.3, 0.42);
-    else shove(c, -dx, -dy, 0.12);
-  }
-  if (p.kind === 'aspi' && p.fuse % 4 === 0) {
-    const dist = 14 + (120 - p.fuse) * 0.55;
-    const x = b.x + dx * dist;
-    const y = b.y + dy * dist;
-    if (w.terrain.carve(x, y, 11) > 0) w.emit({ e: 'dig', x, y, r: 11 });
   }
 }
 

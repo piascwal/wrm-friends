@@ -7,7 +7,8 @@ import { donut, lasso } from './guns';
 import { melee } from './melee';
 import { aimDir, fireRope, startJet } from './movers';
 import { startStorm } from './sky';
-import { placeTrampoline, raiseTide, startBlower, swap } from './tools';
+import { placeTrampoline } from './tools';
+import { startTorch, teleport } from './travel';
 
 export interface FireParams {
   /** puissance de 0 à 1 */
@@ -73,6 +74,12 @@ export function fireWeapon(w: World, ch: Character, id: string, p: FireParams): 
     case 'bulle':
       launch(w, ch, 'bulle', 2.4, { r: 6 });
       return true;
+    case 'supporters':
+      launch(w, ch, id, speed * 0.85, { r: 4, fuse: 60 * 4 });
+      return true;
+    case 'drone':
+      launch(w, ch, 'drone', 2.7, { r: 5, angle: Math.atan2(d.y, d.x) });
+      return true;
     case 'donuts':
       donut(w, ch);
       return true;
@@ -137,16 +144,10 @@ function useTool(w: World, ch: Character, id: string, t: FireParams['target']): 
       return true;
     case 'trampoline':
       return !!t && placeTrampoline(w, ch, t.x, t.y);
-    case 'echange':
-      return !!t && swap(w, ch, t.x, t.y);
-    case 'souffleur':
-      startBlower(w, ch, 'souffle');
-      return true;
-    case 'aspirateur':
-      startBlower(w, ch, 'aspi');
-      return true;
-    case 'maree':
-      raiseTide(w);
+    case 'teleporteur':
+      return !!t && teleport(w, ch, t.x, t.y);
+    case 'chalumeau':
+      startTorch(w, ch);
       return true;
   }
   return false;

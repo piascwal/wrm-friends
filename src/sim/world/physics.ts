@@ -26,6 +26,18 @@ export interface Contact {
 
 const NO_CONTACT: Contact = { hit: false, nx: 0, ny: -1, speed: 0 };
 
+/** Bloqué contre un coin dont la normale est mal estimée (elle ne s'oppose pas au mouvement) : on avance
+    sur l'axe resté libre, sinon on s'arrête. Sans ça, le corps restait suspendu en l'air. */
+function slideOnCorner(b: Body, t: Terrain, r: number, nx: number, ny: number): void {
+  if (t.circleFree(b.x, ny, r)) {
+    b.y = ny;
+    b.vx = 0;
+  } else if (t.circleFree(nx, b.y, r)) {
+    b.x = nx;
+    b.vy = 0;
+  } else b.vx = b.vy = 0;
+}
+
 /** Fait avancer le corps d'une image ; renvoie le dernier contact avec le sol. */
 export function stepBody(b: Body, t: Terrain, o: StepOpts): Contact {
   b.vy += o.gravity;
@@ -51,7 +63,7 @@ export function stepBody(b: Body, t: Terrain, o: StepOpts): Contact {
       const ty = b.vy - vn * norm.y;
       b.vx = tx * (1 - o.friction) - vn * norm.x * o.bounce;
       b.vy = ty * (1 - o.friction) - vn * norm.y * o.bounce;
-    }
+    } else slideOnCorner(b, t, o.r, nx, ny);
     // coincé dans le sol (terrain ajouté, téléportation) : on le sort par la normale
     if (!t.circleFree(b.x, b.y, o.r)) {
       b.x += norm.x;
@@ -69,7 +81,8 @@ export function airWind(b: Body, t: Terrain, r: number, push: number): number {
 
 /** Un corps posé : y a-t-il du sol juste sous lui ? */
 export function supported(b: Body, t: Terrain, r: number): boolean {
-  return !t.circleFree(b.x, b.y + 1.5, r);
+  // deux hauteurs : un pixel isolé au bord du cercle peut porter le corps à 0,5 px et pas à 1,5 px
+  return !t.circleFree(b.x, b.y + 0.5, r) || !t.circleFree(b.x, b.y + 1.5, r);
 }
 
 /** Sort un corps du sol en le remontant (après ajout de terrain ou au départ). */

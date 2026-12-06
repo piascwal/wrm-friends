@@ -87,7 +87,7 @@ const HELP: [string, string][] = [
   ],
   [
     'Armes',
-    'Bouton ARMES. Certaines demandent de toucher la carte pour choisir la cible (nuage d’orage, enclume, trou noir, trampoline, échangeur). Les armes rares arrivent après quelques manches ou dans les caisses.',
+    'Bouton ARMES. Certaines demandent de toucher la carte pour choisir la cible (nuage d’orage, enclume, trou noir, trampoline, téléporteur). Les armes rares arrivent après quelques manches ou dans les caisses.',
   ],
   [
     'Clavier',
@@ -99,7 +99,11 @@ const HELP: [string, string][] = [
   ],
   [
     'Le tour',
-    'Après un tir, il te reste 3 secondes pour te mettre à l’abri. Si tu es blessé pendant ton tour, il s’arrête. Le vent dévie tout ce qui vole : beaucoup les objets légers (frisbee, bulle), peu les lourds (pétanque).',
+    'Après un tir, il te reste 5 secondes pour te mettre à l’abri. Si tu es blessé pendant ton tour, il s’arrête. Le vent dévie tout ce qui vole : beaucoup les objets légers (frisbee, bulle), peu les lourds (pétanque).',
+  ],
+  [
+    'Trop loin ?',
+    'Jetpack, chalumeau (creuse un tunnel en avançant), téléporteur, grappin, skate et trampoline ne finissent pas le tour : déplace-toi, puis tire.',
   ],
   [
     'Grappin',

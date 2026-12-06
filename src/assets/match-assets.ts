@@ -21,7 +21,7 @@ const BASE_PROPS = [
   'arme-etincelle',
   'arme-sac-de-sable',
 ];
-const NPCS = ['caribou', 'goeland'];
+const NPCS = ['caribou', 'goeland', 'drone'];
 
 export async function loadMatchAssets(cfg: MatchConfig): Promise<MatchAssets> {
   const charIds = [...new Set(cfg.teams.flatMap((t) => t.members))];

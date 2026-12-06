@@ -40,10 +40,12 @@ const LOOKS: Record<string, ProjLook> = {
   nuage: { kind: 'prop', id: 'arme-nuage-orage', w: 48, art: 'nuage-orage' },
   aimant: { kind: 'prop', id: 'arme-aimant', w: 14, art: 'aimant' },
   enceinte: { kind: 'prop', id: 'enceinte-34', w: 16, art: 'aimant' },
+  drone: { kind: 'npc', id: 'drone', w: 18 },
+  supporters: { kind: 'prop', id: 'arme-grenade-supporters', w: 10, art: 'grenade-supporters' },
 };
 
 /** Sortes dont on affiche la minuterie au-dessus. */
-const FUSE_LABEL = ['bidon', 'baril', 'chewing'];
+const FUSE_LABEL = ['bidon', 'baril', 'chewing', 'supporters'];
 
 function fuseLabel(g: CanvasRenderingContext2D, p: Projectile): void {
   if (p.fuse <= 0 || !FUSE_LABEL.includes(p.kind)) return;
@@ -57,23 +59,35 @@ function fuseLabel(g: CanvasRenderingContext2D, p: Projectile): void {
   g.fillText(s, p.x, p.y - 9);
 }
 
-/** Ce qui se dessine à part : bulle (autour du pote), souffle, aspiration, trou noir. */
+/** Ce qui se dessine à part : bulle (autour du pote), chalumeau, trou noir. */
 function drawSpecial(g: CanvasRenderingContext2D, p: Projectile, m: Match): boolean {
   const f = m.world.frame;
   switch (p.kind) {
     case 'bulle':
       drawWeaponArt(g, 'bulle', p.x, p.y, p.tx ? 30 : 14);
       return true;
-    case 'souffle':
-    case 'aspi': {
-      g.fillStyle = p.kind === 'souffle' ? 'rgba(235,245,255,0.7)' : 'rgba(150,110,70,0.8)';
-      for (let i = 0; i < 6; i++) {
-        const k = ((f * 3 + i * 17) % 40) / 40;
-        const d = p.kind === 'souffle' ? k : 1 - k;
-        const a = p.angle + Math.sin(i * 2.3 + f * 0.2) * 0.3;
-        const c = m.world.charById(p.owner);
-        const dir = c?.facing ?? 1;
-        g.fillRect(p.x + Math.cos(a) * dir * d * 70, p.y + Math.sin(a) * d * 70, 2, 2);
+    case 'chalumeau': {
+      // flamme bleue au bout du chalumeau
+      const dir = p.tx >= 0 ? 1 : -1;
+      drawWeaponArt(
+        g,
+        'chalumeau',
+        p.x - Math.cos(p.angle) * dir * 6,
+        p.y - Math.sin(p.angle) * 6,
+        12,
+        dir > 0 ? p.angle : -p.angle,
+        dir < 0,
+      );
+      for (let i = 0; i < 5; i++) {
+        const k = ((f * 2 + i * 9) % 14) / 14;
+        g.fillStyle = k < 0.5 ? 'rgba(120,200,255,0.9)' : 'rgba(255,170,60,0.8)';
+        const s = 3 - k * 2;
+        g.fillRect(
+          p.x + Math.cos(p.angle) * dir * k * 10 - s / 2,
+          p.y + Math.sin(p.angle) * k * 10 - s / 2 + Math.sin(i + f),
+          s,
+          s,
+        );
       }
       return true;
     }
@@ -99,7 +113,8 @@ function drawProjectile(g: CanvasRenderingContext2D, p: Projectile, m: Match, a:
   const img = look ? (look.kind === 'prop' ? propImg(a, look.id) : npcImg(a, look.id)) : null;
   const walker = !!look?.walker;
   const flip = walker ? p.tx < 0 : p.vx < 0;
-  const still = walker || ['nuage', 'montgolfiere', 'enclume', 'aimant', 'enceinte'].includes(p.kind);
+  const still =
+    walker || ['nuage', 'montgolfiere', 'enclume', 'aimant', 'enceinte', 'drone'].includes(p.kind);
   const rot = still ? 0 : p.kind === 'pile' ? p.angle - Math.PI / 4 : p.angle;
   if (img && look) drawCentered(g, img, p.x, p.y, look.w, rot, walker && flip);
   else if (!(look?.art && drawWeaponArt(g, look.art, p.x, p.y, look.w, rot, walker && flip))) {

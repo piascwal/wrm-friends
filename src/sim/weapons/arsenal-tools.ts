@@ -1,4 +1,4 @@
-/* Les armes à poser, le corps à corps, les outils et les grands moyens. */
+/* Les armes à poser, le corps à corps, les outils pour bouger ou creuser, et les grands moyens. */
 import { W, npc, pose, prop, wanted, type WeaponDef } from './weapon-def';
 
 export const PLACED: WeaponDef[] = [
@@ -69,14 +69,6 @@ export const MELEE: WeaponDef[] = [
     { ammo: 2, aim: false, crate: 2 },
     'Tu tournes sur toi-même : les potes des deux côtés prennent une gifle.',
   ),
-  W(
-    'souffleur',
-    'Souffleur de feuilles',
-    wanted('souffleur'),
-    'corps',
-    { ammo: 2, crate: 2 },
-    'Souffle fort dans la direction visée pendant 2 s : ça ne fait pas mal, mais ça pousse.',
-  ),
 ];
 
 export const TOOLS: WeaponDef[] = [
@@ -90,11 +82,27 @@ export const TOOLS: WeaponDef[] = [
   ),
   W(
     'reacteur',
-    'Réacteur',
-    prop('van-reacteur'),
+    'Jetpack',
+    wanted('jetpack'),
     'outil',
-    { ammo: 1, aim: false, ends: false, crate: 2 },
-    'Vole quelques secondes : haut pour monter, gauche et droite pour aller de côté.',
+    { ammo: 2, aim: false, ends: false, crate: 3 },
+    'Vole 8 s : haut pour monter, gauche et droite pour avancer, saut pour couper. Tu peux tirer ensuite.',
+  ),
+  W(
+    'chalumeau',
+    'Chalumeau',
+    wanted('chalumeau'),
+    'outil',
+    { ammo: 3, ends: false, crate: 3 },
+    'Creuse un tunnel devant toi pendant 4 s et t’y fait avancer (vise en biais pour monter ou descendre). Brûle un peu les potes. Tu peux tirer ensuite.',
+  ),
+  W(
+    'teleporteur',
+    'Téléporteur',
+    prop('teleporteur'),
+    'outil',
+    { ammo: 1, aim: false, target: true, ends: false, crate: 3 },
+    'Touche un endroit libre de la carte : tu y apparais. Tu peux tirer ensuite.',
   ),
   W(
     'skate',
@@ -112,33 +120,9 @@ export const TOOLS: WeaponDef[] = [
     { ammo: 2, aim: false, target: true, ends: false, crate: 2 },
     'Pose un trampoline près de toi : tout pote qui tombe dessus rebondit très haut.',
   ),
-  W(
-    'aspirateur',
-    'Aspirateur à terre',
-    wanted('aspirateur'),
-    'outil',
-    { ammo: 2, crate: 2 },
-    'Aspire la terre devant toi (dans la direction visée) et attire les potes qui s’y trouvent.',
-  ),
-  W(
-    'echange',
-    'Échangeur',
-    wanted('echangeur'),
-    'outil',
-    { ammo: 1, aim: false, target: true, crate: 2 },
-    'Touche un pote, ami ou ennemi : vous échangez vos places.',
-  ),
 ];
 
 export const BIG: WeaponDef[] = [
-  W(
-    'maree',
-    'Conque des marées',
-    wanted('conque'),
-    'grand',
-    { ammo: 1, delay: 5, aim: false, crate: 1 },
-    'Souffle dans la conque : la mer monte d’un coup, pour toute la partie.',
-  ),
   W(
     'trounoir',
     'Trou noir en bocal',

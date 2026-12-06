@@ -34,7 +34,7 @@ Les boutons à l'écran sont affichés partout par défaut (écrans de voiture c
 manette, on peut les masquer dans Paramètres ou dans la pause. La caméra suit le pote actif de près ; on
 dézoome au choix, et le double-tap revient au zoom d'origine.
 
-Les armes à cible (raid de goélands, téléporteur…) se visent en touchant le décor.
+Les armes à cible (nuage d'orage, enclume, téléporteur…) se visent en touchant le décor.
 
 ## Organisation
 
@@ -71,4 +71,8 @@ Chaque push sur `main` vérifie, construit et publie sur GitHub Pages.
    boule disco, nuage d'orage, enclume, aimant, trou noir…), autour de quelques bases du genre (fusée,
    grenade, tir droit, mine, grappin) ; le vent sur tout ce qui vole, selon le poids ; la caméra reste sur
    l'impact avant de revenir ; jusqu'à 8 potes par équipe.
-4. Ensuite, selon les retours : réglages d'armes, nouveaux thèmes, sons, statistiques de fin de partie.
+4. Troisièmes retours (fait) : caméra plus proche, boutons à l'écran partout (masquables), manette,
+   taille de carte selon le nombre de potes ; outils pour sortir d'un trou ou rejoindre les autres
+   (jetpack, chalumeau qui creuse en avançant, téléporteur), grenade des supporters, drone disco
+   téléguidé, 5 s de repli après le tir ; retrait du souffleur, de l'aspirateur, de l'échangeur et de la conque.
+5. Ensuite, selon les retours : réglages d'armes, nouveaux thèmes, sons, statistiques de fin de partie.

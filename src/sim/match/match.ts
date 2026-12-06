@@ -20,7 +20,7 @@ import { beginTurn, settleStep } from './turn';
 
 export type Phase = 'intro' | 'play' | 'remote' | 'retreat' | 'settle' | 'over';
 
-export const RETREAT = 3 * 60;
+export const RETREAT = 5 * 60;
 
 export class Match {
   readonly world: World;
@@ -139,7 +139,14 @@ export class Match {
       const pet = this.world.projs.find((p) => REMOTE_KINDS.includes(p.kind));
       if (!pet) this.startRetreat();
       else if (inp && has(inp.pressed, BTN.fire)) detonate(this.world, pet);
-      else if (inp) {
+      else if (inp && pet.kind === 'drone') {
+        const b = inp.held;
+        pet.ty =
+          (has(b, BTN.left) ? 1 : 0) |
+          (has(b, BTN.right) ? 2 : 0) |
+          (has(b, BTN.up) ? 8 : 0) |
+          (has(b, BTN.down) ? 16 : 0);
+      } else if (inp) {
         // voiture : gauche, droite, et saut (haut ou bouton de saut)
         const hop = has(inp.pressed, BTN.up) || has(inp.pressed, BTN.jump) ? 4 : 0;
         pet.ty = (has(inp.held, BTN.left) ? 1 : 0) | (has(inp.held, BTN.right) ? 2 : 0) | hop;

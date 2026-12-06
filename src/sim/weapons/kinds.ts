@@ -19,10 +19,11 @@ export const PROJ_KINDS = [
   'caribou',
   'aimant',
   'enceinte',
-  'souffle',
-  'aspi',
   'trounoir',
+  'chalumeau',
+  'drone',
+  'supporters',
 ] as const;
 
 /** Projectiles télécommandés pendant la phase « remote » (FEU les fait exploser). */
-export const REMOTE_KINDS = ['voiture'];
+export const REMOTE_KINDS = ['voiture', 'drone'];

@@ -3,6 +3,7 @@
 import { BTN, has } from '../core/controls';
 import { weaponById } from '../weapons/catalog';
 import { fireWeapon } from '../weapons/fire';
+import { REMOTE_KINDS } from '../weapons/kinds';
 import { releaseRope } from '../weapons/movers';
 import type { CharInput } from '../world/character';
 import type { Character } from '../world/types';
@@ -42,12 +43,11 @@ export function release(m: Match, c: Character): boolean {
   m.shotsLeft--;
   m.locked = def.shots > 1;
   if (m.shotsLeft > 0) return true;
-  if (def.id === 'voiture') {
+  if (REMOTE_KINDS.includes(def.id)) {
     m.phase = 'remote';
     return true;
   }
-  if (def.id === 'echange') m.endTurnNow();
-  else m.startRetreat();
+  m.startRetreat();
   return true;
 }
 
