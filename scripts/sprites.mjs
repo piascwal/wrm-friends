@@ -53,6 +53,9 @@ function maxSize(rel) {
   return 256;
 }
 
+/** WebP sans perte : en-tête RIFF….WEBPVP8L. */
+const isLossless = (buf) => buf.toString('latin1', 8, 16) === 'WEBPVP8L';
+
 /** Réduit chaque image copiée (même nom de fichier : les fiches restent valables). */
 async function shrink(dir) {
   let n = 0;
@@ -61,13 +64,15 @@ async function shrink(dir) {
     const rel = relative(dir, file);
     const size = maxSize(rel);
     // objets et animaux : on retire les marges transparentes (la largeur de la fiche est celle de l'objet)
+    const source = readFileSync(file);
     const trimmed = rel.startsWith('characters/')
-      ? readFileSync(file)
-      : await sharp(readFileSync(file)).trim({ threshold: 2 }).toBuffer();
+      ? source
+      : await sharp(source).trim({ threshold: 2 }).png().toBuffer();
     const img = sharp(trimmed).resize(size, size, { fit: 'inside', withoutEnlargement: true });
+    // une image sans perte (PNG, ou WebP sans perte : vrai pixel art de la banque) le reste
     const buf = file.endsWith('.png')
       ? await img.png({ compressionLevel: 9, palette: false }).toBuffer()
-      : await img.webp({ quality: 86 }).toBuffer();
+      : await img.webp(isLossless(source) ? { lossless: true } : { quality: 86 }).toBuffer();
     writeFileSync(file, buf);
     n++;
   }
