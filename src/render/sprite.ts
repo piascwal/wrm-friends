@@ -73,7 +73,19 @@ export function drawPose(
     g.rotate(o.rot);
     g.translate(0, h / 2);
   }
+  crispWhenEnlarged(g, k);
   g.drawImage(p.img, -spec.ax * w, -h, w, h);
   g.restore();
   return true;
+}
+
+/**
+ * Lissage selon l'échelle à l'écran (`k` : taille dessinée / taille de l'image, fois la transformation en cours) :
+ * une image réduite est lissée (sinon elle crénèle), une image agrandie reste nette, au plus proche voisin
+ * (les sprites de la banque sont du vrai pixel art).
+ */
+export function crispWhenEnlarged(g: CanvasRenderingContext2D, k: number): void {
+  const t = g.getTransform();
+  g.imageSmoothingEnabled = k * Math.hypot(t.a, t.b) < 1;
+  g.imageSmoothingQuality = 'high';
 }

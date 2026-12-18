@@ -1,6 +1,6 @@
 /* Icônes de l'application (écran d'accueil du téléphone), faites à partir des images de la banque :
    ciel orangé, colline de terre, un pote et un baril explosif. public/icons/ n'est pas versionné. */
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 
@@ -36,7 +36,10 @@ async function icon(size, name, inset) {
   const inner = size - 2 * inset;
   const hero = await layer(join(ASSETS, 'characters', 'lolo', 'head_ready.webp'), Math.round(inner * 0.62));
   const heroMeta = await sharp(hero).metadata();
-  const barrel = await layer(join(ASSETS, 'props', 'baril', 'image.png'), Math.round(inner * 0.36));
+  // la banque range ses objets en WebP sans perte ; PNG dans les versions plus anciennes
+  const webp = join(ASSETS, 'props', 'baril', 'image.webp');
+  const barrelFile = existsSync(webp) ? webp : join(ASSETS, 'props', 'baril', 'image.png');
+  const barrel = await layer(barrelFile, Math.round(inner * 0.36));
   await sharp(background(size))
     .composite([
       {

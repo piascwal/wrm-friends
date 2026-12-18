@@ -2,6 +2,7 @@
    ou petit dessin quand rien ne convient (grappin, œuf). */
 import type { MatchAssets } from '../assets/match-assets';
 import { weaponById } from '../sim/weapons/catalog';
+import { crispWhenEnlarged } from './sprite';
 
 export function propImg(a: MatchAssets, id: string, variant = 0): HTMLImageElement | null {
   const f = a.props.get(id);
@@ -38,6 +39,7 @@ export function drawCentered(
   g.translate(x, y);
   if (rot) g.rotate(rot);
   if (flip) g.scale(-1, 1);
+  crispWhenEnlarged(g, w / img.width);
   g.drawImage(img, -w / 2, -h / 2, w, h);
   g.restore();
 }
